@@ -79,11 +79,15 @@ public class NotDiscoverableTestCheck extends PhpUnitCheck {
 
     if (!CheckUtils.isPublic(tree) && isMarkedAsTestMethod(tree)) {
       newIssue(tree.name(), MESSAGE_VISIBLE);
-    } else if (CheckUtils.isPublic(tree) && !isMarkedAsTestMethod(tree)
-      && !isCalledMethod(tree) && methodContainsAssertions(tree)
-      && (!CheckUtils.isStatic(tree) || !isMethodWithReturn(tree))) {
+    } else if (isUndiscoverableTestMethod(tree)) {
       newIssue(tree.name(), MESSAGE_MARKED);
     }
+  }
+
+  private boolean isUndiscoverableTestMethod(MethodDeclarationTree tree) {
+    return CheckUtils.isPublic(tree) && !isMarkedAsTestMethod(tree)
+      && !isCalledMethod(tree) && methodContainsAssertions(tree)
+      && (!CheckUtils.isStatic(tree) || !isMethodWithReturn(tree));
   }
 
   private boolean isCalledMethod(MethodDeclarationTree tree) {
