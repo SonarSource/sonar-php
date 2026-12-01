@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
+import org.sonar.php.parser.TreeFactory.Tuple;
 import org.sonar.php.tree.impl.PHPTree;
 import org.sonar.php.tree.impl.lexical.InternalSyntaxToken;
 import org.sonar.php.utils.collections.IteratorUtils;
@@ -162,14 +163,14 @@ public class ForEachStatementTreeImpl extends PHPTree implements ForEachStatemen
 
     public ForEachStatementHeader(
       InternalSyntaxToken foreachToken, InternalSyntaxToken openParenthesisToken,
-      ExpressionTree expression, InternalSyntaxToken asToken, ExpressionTree key, InternalSyntaxToken doubleArrowToken, ExpressionTree value,
+      ExpressionTree expression, InternalSyntaxToken asToken, @Nullable Tuple<ExpressionTree, InternalSyntaxToken> keyAndDoubleArrow, ExpressionTree value,
       InternalSyntaxToken closeParenthesisToken) {
       this.foreachToken = foreachToken;
       this.openParenthesisToken = openParenthesisToken;
       this.expression = expression;
       this.asToken = asToken;
-      this.key = key;
-      this.doubleArrowToken = doubleArrowToken;
+      this.key = keyAndDoubleArrow == null ? null : keyAndDoubleArrow.first();
+      this.doubleArrowToken = keyAndDoubleArrow == null ? null : keyAndDoubleArrow.second();
       this.value = value;
       this.closeParenthesisToken = closeParenthesisToken;
     }
