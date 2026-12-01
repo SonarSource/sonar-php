@@ -294,12 +294,14 @@ public class PHPGrammar {
   public ClassDeclarationTree CLASS_DECLARATION() {
     return b.<ClassDeclarationTree>nonterminal(PHPLexicalGrammar.CLASS_DECLARATION).is(
       f.classDeclaration(
-        b.zeroOrMore(ATTRIBUTE_GROUP()),
-        b.zeroOrMore(b.firstOf(b.token(READONLY), b.token(ABSTRACT), b.token(FINAL))),
+        f.newTuple(
+          b.zeroOrMore(ATTRIBUTE_GROUP()),
+          b.zeroOrMore(b.firstOf(b.token(READONLY), b.token(ABSTRACT), b.token(FINAL)))),
         b.token(CLASS),
         NAME_IDENTIFIER(),
-        b.optional(f.newTuple(b.token(EXTENDS), f.classNamespaceName(NAMESPACE_NAME()))),
-        b.optional(f.newTuple(b.token(IMPLEMENTS), INTERFACE_LIST())),
+        f.newTuple(
+          b.optional(f.newTuple(b.token(EXTENDS), f.classNamespaceName(NAMESPACE_NAME()))),
+          b.optional(f.newTuple(b.token(IMPLEMENTS), INTERFACE_LIST()))),
         b.token(LCURLYBRACE),
         b.zeroOrMore(CLASS_MEMBER()),
         b.token(RCURLYBRACE)));
@@ -331,8 +333,9 @@ public class PHPGrammar {
   public EnumDeclarationTree ENUM_DECLARATION() {
     return b.<EnumDeclarationTree>nonterminal(PHPLexicalGrammar.ENUM_DECLARATION).is(
       f.enumDeclaration(
-        b.zeroOrMore(ATTRIBUTE_GROUP()),
-        b.token(PHPLexicalGrammar.ENUM),
+        f.newTuple(
+          b.zeroOrMore(ATTRIBUTE_GROUP()),
+          b.token(PHPLexicalGrammar.ENUM)),
         NAME_IDENTIFIER(),
         b.optional(f.newTuple(b.token(COLON), TYPE())),
         b.optional(f.newTuple(b.token(IMPLEMENTS), INTERFACE_LIST())),
@@ -461,8 +464,9 @@ public class PHPGrammar {
   public MethodDeclarationTree METHOD_DECLARATION() {
     return b.<MethodDeclarationTree>nonterminal(PHPLexicalGrammar.METHOD_DECLARATION).is(
       f.methodDeclaration(
-        b.zeroOrMore(ATTRIBUTE_GROUP()),
-        b.zeroOrMore(MEMBER_MODIFIER()),
+        f.newTuple(
+          b.zeroOrMore(ATTRIBUTE_GROUP()),
+          b.zeroOrMore(MEMBER_MODIFIER())),
         b.token(PHPKeyword.FUNCTION),
         b.optional(b.token(PHPPunctuator.AMPERSAND)),
         NAME_IDENTIFIER_OR_KEYWORD(),
@@ -748,14 +752,13 @@ public class PHPGrammar {
       f.groupUseStatement(
         b.token(PHPKeyword.USE),
         b.optional(USE_TYPE()),
-        NAMESPACE_NAME(),
-        b.token(NS_SEPARATOR),
+        f.newTuple(NAMESPACE_NAME(), b.token(NS_SEPARATOR)),
         b.token(LCURLYBRACE),
         GROUP_USE_CLAUSE(),
         b.zeroOrMore(f.newTuple(b.token(PHPPunctuator.COMMA), GROUP_USE_CLAUSE())),
-        b.optional(b.token(COMMA)),
-        b.token(RCURLYBRACE),
-        EOS()));
+        f.newTuple(
+          b.optional(b.token(COMMA)),
+          f.newTuple(b.token(RCURLYBRACE), EOS()))));
   }
 
   public StatementTree STATEMENT() {
@@ -1045,10 +1048,8 @@ public class PHPGrammar {
     return b.<ForStatementHeader>nonterminal().is(
       f.forStatementHeader(
         b.token(PHPKeyword.FOR), b.token(PHPPunctuator.LPARENTHESIS),
-        b.optional(FOR_EXPR()),
-        b.token(PHPPunctuator.SEMICOLON),
-        b.optional(FOR_EXPR()),
-        b.token(PHPPunctuator.SEMICOLON),
+        f.newTuple(b.optional(FOR_EXPR()), b.token(PHPPunctuator.SEMICOLON)),
+        f.newTuple(b.optional(FOR_EXPR()), b.token(PHPPunctuator.SEMICOLON)),
         b.optional(FOR_EXPR()),
         b.token(PHPPunctuator.RPARENTHESIS)));
   }

@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
+import org.sonar.php.parser.TreeFactory.Tuple;
 import org.sonar.php.tree.impl.PHPTree;
 import org.sonar.php.tree.impl.lexical.InternalSyntaxToken;
 import org.sonar.php.utils.collections.IteratorUtils;
@@ -64,7 +65,7 @@ public class IfStatementTreeImpl extends PHPTree implements IfStatementTree {
   public IfStatementTreeImpl(
     InternalSyntaxToken ifToken, ParenthesisedExpressionTree condition, InternalSyntaxToken colonToken,
     List<StatementTree> statements, List<ElseifClauseTree> elseifClauses, ElseClauseTree elseClause,
-    InternalSyntaxToken endifToken, InternalSyntaxToken eosToken) {
+    Tuple<InternalSyntaxToken, InternalSyntaxToken> endifTokenAndEos) {
     kind = Kind.ALTERNATIVE_IF_STATEMENT;
 
     this.ifToken = ifToken;
@@ -74,8 +75,8 @@ public class IfStatementTreeImpl extends PHPTree implements IfStatementTree {
     this.elseClause = elseClause;
 
     this.colonToken = colonToken;
-    this.endifToken = endifToken;
-    this.eosToken = eosToken;
+    this.endifToken = endifTokenAndEos.first();
+    this.eosToken = endifTokenAndEos.second();
   }
 
   @Override
