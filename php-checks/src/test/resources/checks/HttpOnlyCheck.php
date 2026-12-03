@@ -38,6 +38,11 @@ setcookie('a', 'abc', 0, '/', '', false, false); // Noncompliant
 setcookie('a', '2', 0, '/', '', false, false); // Noncompliant
 setcookie('a', 2, 0, '/', '', false, false); // Noncompliant
 
+// Constant flag values with httponly omitted
+setcookie('seen_banner', 1, 0, '/');
+setcookie('a', 0, 0, '/');
+setcookie('a', 2, 0, '/'); // Noncompliant
+
 
 setrawcookie($name, $value, $expire, $path, $domain, true, foo(false));
 setrawcookie($name, $value, $expire, $path, $domain, true, true);

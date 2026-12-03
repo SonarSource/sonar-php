@@ -117,7 +117,7 @@ public class HttpOnlyCheck extends PHPVisitorCheck implements PhpIniCheck {
 
   private void createIssueIfCookieValueIsNotHardcoded(FunctionCallTree tree) {
     Optional<CallArgumentTree> cookieValue = CheckUtils.argument(tree, "value", 1);
-    if (cookieValue.isEmpty() || isHardcodedOrNullCookieValue(cookieValue.get())) {
+    if (cookieValue.isEmpty() || isHardcodedOrNullCookieValue(cookieValue.get()) || isFlagCookieValue(tree)) {
       return;
     }
     context().newIssue(this, tree.callee(), MESSAGE);
