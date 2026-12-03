@@ -23,6 +23,21 @@ setcookie(session_name(), "", time() - 3600, '/'); // Compliant; cookie value is
 setcookie("tokenIdentity", 'foo', time() - 42000, "/"); // Compliant; cookie value is hardcoded
 setcookie("tokenIdentity", "foo", time() - 42000, "/"); // Compliant; cookie value is hardcoded
 
+// Constant flag/marker values with explicit httponly=false
+setcookie('premium_member', '1', $expiration, '/', COOKIE_DOMAIN, is_ssl(), false);
+setcookie('dark_mode_enabled', 'true', time() + 3600, '/', '', false, false);
+setcookie('seen_banner', 1, 0, '/', '', false, false);
+setcookie('a', '0', 0, '/', '', false, false);
+setcookie('a', 'false', 0, '/', '', false, false);
+setcookie('a', 0, 0, '/', '', false, false);
+setrawcookie('a', '1', 0, '/', '', false, false);
+setcookie(name: 'a', value: '1', httponly: false);
+setcookie('session_token', $userToken, $expiration, '/', COOKIE_DOMAIN, true, false); // Noncompliant
+setcookie('auth_user', $_POST['username'], $expiration, '/', COOKIE_DOMAIN, true, false); // Noncompliant
+setcookie('a', 'abc', 0, '/', '', false, false); // Noncompliant
+setcookie('a', '2', 0, '/', '', false, false); // Noncompliant
+setcookie('a', 2, 0, '/', '', false, false); // Noncompliant
+
 
 setrawcookie($name, $value, $expire, $path, $domain, true, foo(false));
 setrawcookie($name, $value, $expire, $path, $domain, true, true);
