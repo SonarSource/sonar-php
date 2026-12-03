@@ -19,6 +19,7 @@ package org.sonar.php.checks;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.sonar.check.Rule;
 import org.sonar.php.checks.phpini.PhpIniBoolean;
 import org.sonar.php.checks.utils.CheckUtils;
@@ -32,6 +33,7 @@ import org.sonar.plugins.php.api.tree.declaration.CallArgumentTree;
 import org.sonar.plugins.php.api.tree.declaration.NamespaceNameTree;
 import org.sonar.plugins.php.api.tree.expression.ExpressionTree;
 import org.sonar.plugins.php.api.tree.expression.FunctionCallTree;
+import org.sonar.plugins.php.api.tree.expression.LiteralTree;
 import org.sonar.plugins.php.api.tree.expression.MemberAccessTree;
 import org.sonar.plugins.php.api.visitors.PHPVisitorCheck;
 
@@ -49,6 +51,7 @@ public class HttpOnlyCheck extends PHPVisitorCheck implements PhpIniCheck {
   private static final String MESSAGE = "Make sure creating this cookie without the \"httpOnly\" flag is safe here.";
 
   private static final List<String> SET_COOKIE_FUNCTIONS = Arrays.asList("setcookie", "setrawcookie");
+  private static final Set<String> FLAG_VALUES = Set.of("1", "0", "true", "false");
   private static final QualifiedName SYMFONY_COOKIE = qualifiedName("Symfony\\Component\\HttpFoundation\\Cookie");
 
   @Override
@@ -67,7 +70,9 @@ public class HttpOnlyCheck extends PHPVisitorCheck implements PhpIniCheck {
       Optional<CallArgumentTree> argument = CheckUtils.argument(tree, "httponly", 6);
 
       if (argument.isPresent()) {
-        createIssueIfHttpOnlyIsFalse(argument.get().value(), tree);
+        if (!isFlagCookieValue(tree)) {
+          createIssueIfHttpOnlyIsFalse(argument.get().value(), tree);
+        }
       } else if (tree.callArguments().size() != 3) {
         // if only 3 argument are defined there is an ambiguity so we don't raise issue
         createIssueIfCookieValueIsNotHardcoded(tree);
@@ -112,10 +117,20 @@ public class HttpOnlyCheck extends PHPVisitorCheck implements PhpIniCheck {
 
   private void createIssueIfCookieValueIsNotHardcoded(FunctionCallTree tree) {
     Optional<CallArgumentTree> cookieValue = CheckUtils.argument(tree, "value", 1);
-    if (cookieValue.isEmpty() || isHardcodedOrNullCookieValue(cookieValue.get())) {
+    if (cookieValue.isEmpty() || isHardcodedOrNullCookieValue(cookieValue.get()) || isFlagCookieValue(tree)) {
       return;
     }
     context().newIssue(this, tree.callee(), MESSAGE);
+  }
+
+  // Constant marker values (e.g. UI/cache flags) hold nothing secret, so HttpOnly brings no benefit
+  private static boolean isFlagCookieValue(FunctionCallTree tree) {
+    return CheckUtils.argument(tree, "value", 1)
+      .map(CallArgumentTree::value)
+      .filter(v -> v.is(Kind.REGULAR_STRING_LITERAL, Kind.NUMERIC_LITERAL))
+      .map(v -> CheckUtils.trimQuotes(((LiteralTree) v).value()))
+      .filter(FLAG_VALUES::contains)
+      .isPresent();
   }
 
   private static boolean isHardcodedOrNullCookieValue(CallArgumentTree cookieValue) {
