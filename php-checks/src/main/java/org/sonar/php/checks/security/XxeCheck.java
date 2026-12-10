@@ -18,8 +18,10 @@ package org.sonar.php.checks.security;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.sonar.check.Rule;
 import org.sonar.php.checks.utils.CheckUtils;
 import org.sonar.php.tree.TreeUtils;
@@ -99,10 +101,17 @@ public class XxeCheck extends PHPVisitorCheck {
   }
 
   private void checkXmlBuildOption(ExpressionTree optionValue, Tree optionArgument) {
+    checkXmlBuildOption(optionValue, optionArgument, new HashSet<>());
+  }
+
+  private void checkXmlBuildOption(ExpressionTree optionValue, Tree optionArgument, Set<String> visitedVariables) {
     if (optionValue.is(Kind.VARIABLE_IDENTIFIER)) {
+      if (!visitedVariables.add(optionValue.toString())) {
+        return;
+      }
       CheckUtils.uniqueAssignedValue((VariableIdentifierTree) optionValue)
         .filter(uniqueValue -> !uniqueValue.toString().equals(optionValue.toString()))
-        .ifPresent(assignedValue -> checkXmlBuildOption(assignedValue, optionArgument));
+        .ifPresent(assignedValue -> checkXmlBuildOption(assignedValue, optionArgument, visitedVariables));
     } else if (optionValue.is(ARRAY)) {
       arrayValue((ArrayInitializerTree) optionValue, "loadEntities")
         .ifPresent(loadEntitiesValue -> raiseIssueIfTrue(loadEntitiesValue, optionArgument));
