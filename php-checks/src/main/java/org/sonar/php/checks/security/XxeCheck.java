@@ -101,7 +101,7 @@ public class XxeCheck extends PHPVisitorCheck {
   private void checkXmlBuildOption(ExpressionTree optionValue, Tree optionArgument) {
     if (optionValue.is(Kind.VARIABLE_IDENTIFIER)) {
       CheckUtils.uniqueAssignedValue((VariableIdentifierTree) optionValue)
-        .filter(uniqueValue -> !uniqueValue.toString().equals(optionArgument.toString()))
+        .filter(uniqueValue -> !uniqueValue.toString().equals(optionValue.toString()))
         .ifPresent(assignedValue -> checkXmlBuildOption(assignedValue, optionArgument));
     } else if (optionValue.is(ARRAY)) {
       arrayValue((ArrayInitializerTree) optionValue, "loadEntities")

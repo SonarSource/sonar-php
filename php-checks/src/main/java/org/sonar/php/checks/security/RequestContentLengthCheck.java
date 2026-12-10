@@ -223,8 +223,8 @@ public class RequestContentLengthCheck extends PHPVisitorCheck {
       Long size = validationValues.stream()
         .map(LARAVEL_SIZE_FORMAT::matcher)
         .filter(Matcher::matches)
-        .map(m -> Long.parseLong(m.group("size")) * 1000)
-        .findFirst().orElse(null);
+        .map(m -> Long.parseLong(m.group("size")) * 1024)
+        .min(Long::compareTo).orElse(null);
 
       return new LaravelFileValidation(definition, size);
     }
