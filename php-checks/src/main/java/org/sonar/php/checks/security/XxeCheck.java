@@ -62,10 +62,10 @@ public class XxeCheck extends PHPVisitorCheck {
     String functionName = CheckUtils.lowerCaseFunctionName(call);
     ExpressionTree callee = call.callee();
     if (callee.is(Kind.NAMESPACE_NAME) && "simplexml_load_string".equals(functionName)) {
-      argument(call, OPTIONS, 2).ifPresent(options -> checkSimpleXmlOption(options.value(), options));
+      argument(call, OPTIONS, 2).ifPresent(options -> checkSimpleXmlOption(options.value(), options, new HashSet<>()));
     } else if (callee.is(Kind.OBJECT_MEMBER_ACCESS)) {
       if ("load".equals(functionName) || "loadxml".equals(functionName)) {
-        argument(call, OPTIONS, 1).ifPresent(options -> checkSimpleXmlOption(options.value(), options));
+        argument(call, OPTIONS, 1).ifPresent(options -> checkSimpleXmlOption(options.value(), options, new HashSet<>()));
       } else if ("setparserproperty".equals(functionName)) {
         checkSetParserProperty(call);
       }
@@ -76,17 +76,17 @@ public class XxeCheck extends PHPVisitorCheck {
     super.visitFunctionCall(call);
   }
 
-  private void checkSimpleXmlOption(ExpressionTree optionValue, Tree treeToReport) {
+  private void checkSimpleXmlOption(ExpressionTree optionValue, Tree treeToReport, Set<String> visitedVariables) {
     if (optionValue.is(Kind.NAMESPACE_NAME) && "LIBXML_NOENT".equals(((NamespaceNameTree) optionValue).unqualifiedName())) {
       createIssue(treeToReport);
     } else if (optionValue.is(Kind.BITWISE_OR)) {
       BinaryExpressionTree orExpression = (BinaryExpressionTree) optionValue;
-      checkSimpleXmlOption(orExpression.leftOperand(), treeToReport);
-      checkSimpleXmlOption(orExpression.rightOperand(), treeToReport);
+      checkSimpleXmlOption(orExpression.leftOperand(), treeToReport, visitedVariables);
+      checkSimpleXmlOption(orExpression.rightOperand(), treeToReport, visitedVariables);
     } else if (optionValue.is(Kind.PARENTHESISED_EXPRESSION)) {
-      checkSimpleXmlOption(((ParenthesisedExpressionTree) optionValue).expression(), treeToReport);
-    } else if (optionValue.is(Kind.VARIABLE_IDENTIFIER)) {
-      CheckUtils.uniqueAssignedValue((VariableIdentifierTree) optionValue).ifPresent(x -> checkSimpleXmlOption(x, treeToReport));
+      checkSimpleXmlOption(((ParenthesisedExpressionTree) optionValue).expression(), treeToReport, visitedVariables);
+    } else if (optionValue.is(Kind.VARIABLE_IDENTIFIER) && visitedVariables.add(optionValue.toString())) {
+      CheckUtils.uniqueAssignedValue((VariableIdentifierTree) optionValue).ifPresent(x -> checkSimpleXmlOption(x, treeToReport, visitedVariables));
     }
   }
 
@@ -121,7 +121,12 @@ public class XxeCheck extends PHPVisitorCheck {
   private void raiseIssueIfTrue(ExpressionTree value, Tree treeToReport) {
     ExpressionTree assignedValue = CheckUtils.assignedValue(value);
     List<Tree> secondaryTrees = new ArrayList<>();
+    Set<String> visitedVariables = new HashSet<>();
     while (assignedValue.is(Kind.VARIABLE_IDENTIFIER)) {
+      if (!visitedVariables.add(assignedValue.toString())) {
+        // Cyclic or unresolved assignment chain: the value is unknown
+        return;
+      }
       secondaryTrees.add(assignedValue);
       assignedValue = CheckUtils.assignedValue(assignedValue);
     }

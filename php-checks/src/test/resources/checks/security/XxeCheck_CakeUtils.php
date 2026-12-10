@@ -89,6 +89,15 @@ namespace ns6 {
     $option5 = $options3;
     $xml = Xml::build($content, $options5);
 
+    $loadValue1 = $loadValue2;
+    $loadValue2 = $loadValue1;
+    $xml = Xml::build($content, ['loadEntities' => $loadValue1]); // Compliant - cyclic assignment
+
+    $selfValue = $selfValue;
+    $xml = Xml::build($content, ['loadEntities' => $selfValue]); // Compliant - self assignment
+
+    $xml = Xml::build($content, ['loadEntities' => $unknownValue]); // Compliant - unknown value
+
     $valueForCoverage = Xml::otherFunction();
   }
 

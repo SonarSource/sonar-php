@@ -30,6 +30,14 @@ function simpleXML() {
 
   $options2 = LIBXML_NOBLANKS | LIBXML_NOENT;
   $doc = unrelated_function($xml, "SimpleXMLElement", $options2);
+
+  $cyclic1 = $cyclic2;
+  $cyclic2 = $cyclic1;
+  $doc = simplexml_load_string($xml, "SimpleXMLElement", $cyclic1); // Compliant - cyclic assignment
+  $doc = simplexml_load_string($xml, "SimpleXMLElement", $cyclic1 | LIBXML_NOENT); // Noncompliant
+
+  $selfAssigned = $selfAssigned;
+  $doc = simplexml_load_string($xml, "SimpleXMLElement", $selfAssigned); // Compliant - self assignment
 }
 
 function domDocument($param) {
@@ -44,6 +52,9 @@ function domDocument($param) {
   $doc->loadXML("xxe.xml", LIBXML_NOENT); // Noncompliant
   $doc->LoadXML("xxe.xml", LIBXML_NOENT); // Noncompliant
   $doc->save("xxe.xml", LIBXML_NOENT);
+  $cyclicOpt1 = $cyclicOpt2;
+  $cyclicOpt2 = $cyclicOpt1;
+  $doc->loadXML("xxe.xml", $cyclicOpt1); // Compliant - cyclic assignment
   // we cannot be sure of the class of $param, but the method has the right name and LIBXML_NOENT is used
   $param->load("xxe.xml", LIBXML_NOENT); // Noncompliant
   load("xxe.xml", LIBXML_NOENT);
