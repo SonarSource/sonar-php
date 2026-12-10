@@ -39,14 +39,16 @@ public class RobustCipherAlgorithmCheck extends FunctionArgumentCheck {
         "mcrypt_3des",
         "mcrypt_blowfish",
         "mcrypt_rc2",
-        "mcrypt_rc4"))
+        "mcrypt_rc4",
+        "mcrypt_arcfour",
+        "mcrypt_arcfour_iv"))
       .build();
 
     checkArgument(tree, "mcrypt_encrypt", mcryptMatcher);
 
     ArgumentVerifierValueContainment opensslMatcher = ArgumentVerifierValueContainment.builder()
       .position(1)
-      .name("method")
+      .name("cipher_algo")
       .values(Set.of(
         "bf-cbc",
         "bf-cfb",

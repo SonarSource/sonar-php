@@ -84,6 +84,7 @@ namespace ns6 {
     $options4 = $options3;
 
     $xml = Xml::build($content, $options3);
+    $xml = Xml::build($content, options: $options3);
 
     $option5 = $options3;
     $xml = Xml::build($content, $options5);
