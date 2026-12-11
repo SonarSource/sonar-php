@@ -90,10 +90,10 @@ public class UseOfUninitializedVariableCheck extends PHPVisitorCheck {
     "$_SESSION",
     "$GLOBALS",
     "$HTTP_RAW_POST_DATA",
-    "$HTTP_RESPONSE_HEADER",
-    "$PHP_ERRORMSG",
+    "$http_response_header",
+    "$php_errormsg",
     // "$this" is defined only in method, but rule S2014 raises issues when it's used elsewhere
-    "$THIS");
+    "$this");
 
   private static final Set<String> FUNCTION_ALLOWING_ARGUMENT_CHECK;
 
