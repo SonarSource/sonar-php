@@ -32,6 +32,7 @@ import org.sonar.plugins.php.api.tree.expression.ExpressionTree;
 import org.sonar.plugins.php.api.tree.expression.FunctionCallTree;
 import org.sonar.plugins.php.api.tree.expression.MatchConditionClauseTree;
 import org.sonar.plugins.php.api.tree.expression.MatchExpressionTree;
+import org.sonar.plugins.php.api.tree.expression.NameIdentifierTree;
 import org.sonar.plugins.php.api.tree.statement.ForStatementTree;
 import org.sonar.plugins.php.api.visitors.PHPVisitorCheck;
 import org.sonar.plugins.php.api.visitors.PreciseIssue;
@@ -382,7 +383,7 @@ public class UseOfEmptyReturnValueCheck extends PHPVisitorCheck {
   public void visitFunctionCall(FunctionCallTree tree) {
     String functionName = CheckUtils.getFunctionName(tree);
     FunctionSymbol functionSymbol = Symbols.get(tree);
-    if (parentUseValue(tree) && (isVoidBuiltin(functionSymbol) || isVoidSymbol(functionSymbol))) {
+    if (parentUseValue(tree) && (isVoidBuiltin(tree, functionSymbol) || isVoidSymbol(functionSymbol))) {
       PreciseIssue issue = context().newIssue(this, tree.callee(), String.format(MESSAGE, functionName));
       issue.secondary(functionSymbol.location(), SECONDARY_MESSAGE);
     }
@@ -391,9 +392,15 @@ public class UseOfEmptyReturnValueCheck extends PHPVisitorCheck {
 
   /**
    * Verify if the used function can be found in a list of known builtin functions with no return value.
+   * The lookup uses the resolved function identity. Language constructs such as exit/die have a plain
+   * name identifier callee which is never resolved to a symbol, so their name is used directly.
    */
-  private static boolean isVoidBuiltin(FunctionSymbol functionSymbol) {
-    return VOID_FUNCTIONS.contains(functionSymbol.qualifiedName().toString().toLowerCase(Locale.ROOT));
+  private static boolean isVoidBuiltin(FunctionCallTree tree, FunctionSymbol functionSymbol) {
+    ExpressionTree callee = tree.callee();
+    String name = callee.is(Kind.NAME_IDENTIFIER)
+      ? ((NameIdentifierTree) callee).text()
+      : functionSymbol.qualifiedName().toString();
+    return VOID_FUNCTIONS.contains(name.toLowerCase(Locale.ROOT));
   }
 
   /**
