@@ -23,7 +23,7 @@ import org.sonar.php.checks.utils.AbstractCommentContainsPatternCheck;
 public class TodoTagPresenceCheck extends AbstractCommentContainsPatternCheck {
 
   public static final String KEY = "S1135";
-  private static final String MESSAGE = "Complete the task associated to this \"TODO\" comment.";
+  private static final String MESSAGE = "Resolve the task associated to this \"TODO\" comment.";
   private static final String PATTERN = "TODO";
 
   @Override
