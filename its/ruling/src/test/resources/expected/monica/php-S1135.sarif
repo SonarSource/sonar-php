@@ -17,7 +17,7 @@
       "kind" : "fail",
       "level" : "warning",
       "message" : {
-        "text" : "Complete the task associated to this \"TODO\" comment."
+        "text" : "Resolve the task associated to this \"TODO\" comment."
       },
       "locations" : [ {
         "id" : -1,
@@ -41,7 +41,7 @@
       "kind" : "fail",
       "level" : "warning",
       "message" : {
-        "text" : "Complete the task associated to this \"TODO\" comment."
+        "text" : "Resolve the task associated to this \"TODO\" comment."
       },
       "locations" : [ {
         "id" : -1,
