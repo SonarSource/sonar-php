@@ -46,7 +46,7 @@ class TodoTagPresenceCheckTest {
   }
 
   private static PhpIssue newIssue(int line) {
-    String message = "Complete the task associated to this \"TODO\" comment.";
+    String message = "Resolve the task associated to this \"TODO\" comment.";
     return new LineIssue(CHECK, line, message);
   }
 }
