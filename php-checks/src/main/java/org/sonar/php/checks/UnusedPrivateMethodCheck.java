@@ -136,14 +136,14 @@ public class UnusedPrivateMethodCheck extends PHPVisitorCheck {
   private static Optional<ClassMemberTree> findMagicMethodCall(ClassDeclarationTree tree) {
     return tree.members().stream()
       .filter(MethodDeclarationTree.class::isInstance)
-      .filter(method -> "__call".equals(((MethodDeclarationTree) method).name().text()))
+      .filter(method -> "__call".equalsIgnoreCase(((MethodDeclarationTree) method).name().text()))
       .findFirst();
   }
 
   private static boolean containsCallUserFunction(ClassMemberTree magicMethodCall) {
     return TreeUtils.descendants(magicMethodCall, FunctionCallTree.class)
       .anyMatch(expression -> {
-        String functionName = ((FunctionCallTreeImpl) expression).symbol().qualifiedName().simpleName().toLowerCase(Locale.ROOT);
+        String functionName = ((FunctionCallTreeImpl) expression).symbol().qualifiedName().toString().toLowerCase(Locale.ROOT);
         return CALL_USER_FUNCTIONS.contains(functionName);
       });
   }
@@ -171,17 +171,27 @@ public class UnusedPrivateMethodCheck extends PHPVisitorCheck {
 
   private static boolean containsMagicMethodCall(ClassSymbol tree) {
     return tree.declaredMethods().stream()
-      .anyMatch(m -> m.name().startsWith("__call"));
+      .anyMatch(m -> "__call".equalsIgnoreCase(m.name()));
   }
 
   @Override
   public void visitAnonymousClass(AnonymousClassTree tree) {
+    List<String> enclosingStringLiterals = new ArrayList<>(stringLiterals);
+    List<String> enclosingDynamicUsedMethods = new ArrayList<>(dynamicUsedMethods);
+    List<String> enclosingMethodsUsedInFirstClassCallables = new ArrayList<>(methodsUsedInFirstClassCallables);
+
     stringLiterals.clear();
     dynamicUsedMethods.clear();
     methodsUsedInFirstClassCallables.clear();
     super.visitAnonymousClass(tree);
 
     checkClass(tree);
+
+    // Merge the enclosing state back without discarding what was collected inside the anonymous class:
+    // its constructor arguments are evaluated in the enclosing class scope and may reference its methods.
+    stringLiterals.addAll(enclosingStringLiterals);
+    dynamicUsedMethods.addAll(enclosingDynamicUsedMethods);
+    methodsUsedInFirstClassCallables.addAll(enclosingMethodsUsedInFirstClassCallables);
   }
 
   @Override

@@ -33,51 +33,22 @@ public class RobustCipherAlgorithmCheck extends FunctionArgumentCheck {
       .position(0)
       .name("cipher")
       .values(Set.of(
-        "mcrypt_des",
-        "mcrypt_des_compat",
-        "mcrypt_tripledes",
-        "mcrypt_3des",
-        "mcrypt_blowfish",
-        "mcrypt_rc2",
-        "mcrypt_rc4"))
+        "mcrypt_des", "mcrypt_des_compat", "mcrypt_tripledes", "mcrypt_3des", "mcrypt_blowfish",
+        "mcrypt_rc2", "mcrypt_rc4", "mcrypt_arcfour", "mcrypt_arcfour_iv"))
       .build();
 
     checkArgument(tree, "mcrypt_encrypt", mcryptMatcher);
 
     ArgumentVerifierValueContainment opensslMatcher = ArgumentVerifierValueContainment.builder()
       .position(1)
-      .name("method")
+      .name("cipher_algo")
       .values(Set.of(
-        "bf-cbc",
-        "bf-cfb",
-        "bf-ecb",
-        "bf-ofb",
-        "des-cbc",
-        "des-cfb",
-        "des-cfb1",
-        "des-cfb8",
-        "des-ecb",
-        "des-ede",
-        "des-ede3",
-        "des-ede3-cbc",
-        "des-ede3-cfb",
-        "des-ede3-cfb1",
-        "des-ede3-cfb8",
-        "des-ede3-ofb",
-        "des-ede-cbc",
-        "des-ede-cfb",
-        "des-ede-ofb",
-        "des-ofb",
-        "desx-cbc",
-        "rc2-40-cbc",
-        "rc2-64-cbc",
-        "rc2-cbc",
-        "rc2-cfb",
-        "rc2-ecb",
-        "rc2-ofb",
-        "rc4",
-        "rc4-40",
-        "rc4-hmac-md5"))
+        "bf-cbc", "bf-cfb", "bf-ecb", "bf-ofb",
+        "des-cbc", "des-cfb", "des-cfb1", "des-cfb8", "des-ecb", "des-ofb", "desx-cbc",
+        "des-ede", "des-ede-cbc", "des-ede-cfb", "des-ede-ofb",
+        "des-ede3", "des-ede3-cbc", "des-ede3-cfb", "des-ede3-cfb1", "des-ede3-cfb8", "des-ede3-ofb",
+        "rc2-40-cbc", "rc2-64-cbc", "rc2-cbc", "rc2-cfb", "rc2-ecb", "rc2-ofb",
+        "rc4", "rc4-40", "rc4-hmac-md5"))
       .build();
 
     checkArgument(tree, "openssl_encrypt", opensslMatcher);
