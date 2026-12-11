@@ -143,6 +143,7 @@ jobs:
       - &checkout-submodules
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           submodules: true
       - *mise-install
       - *create-gradle-user-home
@@ -261,7 +262,7 @@ jobs:
     needs: [ qa_ruling, qa_pr_analysis ]
     runs-on: github-ubuntu-latest-s
     name: Ruling Update and Notify
-    if: ${{ github.event_name == 'pull_request' && !cancelled() && (needs.qa_ruling.result != 'skipped' || needs.qa_pr_analysis.result != 'skipped') }}
+    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && !cancelled() && (needs.qa_ruling.result != 'skipped' || needs.qa_pr_analysis.result != 'skipped') }}
     permissions:
       actions: read
       contents: write
