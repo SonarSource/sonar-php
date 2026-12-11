@@ -187,11 +187,10 @@ public class UnusedPrivateMethodCheck extends PHPVisitorCheck {
 
     checkClass(tree);
 
-    stringLiterals.clear();
+    // Merge the enclosing state back without discarding what was collected inside the anonymous class:
+    // its constructor arguments are evaluated in the enclosing class scope and may reference its methods.
     stringLiterals.addAll(enclosingStringLiterals);
-    dynamicUsedMethods.clear();
     dynamicUsedMethods.addAll(enclosingDynamicUsedMethods);
-    methodsUsedInFirstClassCallables.clear();
     methodsUsedInFirstClassCallables.addAll(enclosingMethodsUsedInFirstClassCallables);
   }
 
