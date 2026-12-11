@@ -187,3 +187,24 @@ function while_in_declare($condition) {
     }
   }
 }
+
+function while_inside_infinite_for($condition) {
+  for (;;) {
+    while ($condition) { // Noncompliant
+      break;
+    }
+  }
+}
+
+function infinite_for_inside_while($condition) {
+  while ($condition) {
+    if (foo()) {
+      return;
+    }
+    for (;;) {
+      if (bar()) {
+        break;
+      }
+    }
+  }
+}

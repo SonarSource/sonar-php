@@ -149,7 +149,13 @@ public class LoopExecutingAtMostOnceCheck extends PHPVisitorCheck {
 
   private static boolean blockInsideLoop(CfgBlock block, Tree loop) {
     if (block.elements().isEmpty()) {
-      return block instanceof CfgBranchingBlock branchingBlock && loop.equals(branchingBlock.branchingTree());
+      if (block instanceof CfgBranchingBlock branchingBlock) {
+        // an empty condition block of a loop without condition is inside only if it belongs to this loop
+        // or to a nested one, so that an enclosing loop without condition is not part of this loop body
+        return isDescendant(branchingBlock.branchingTree(), loop);
+      }
+      // structural empty blocks such as try and finally merge blocks have no tree reference, keep them in the body
+      return true;
     }
     return isDescendant(block.elements().get(0), loop);
   }
