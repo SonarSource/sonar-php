@@ -58,6 +58,14 @@ public class LoopExecutingAtMostOnceCheck extends PHPVisitorCheck {
     Tree.Kind.DO_WHILE_STATEMENT,
     Tree.Kind.FOR_STATEMENT,
     Tree.Kind.ALTERNATIVE_WHILE_STATEMENT,
+    Tree.Kind.ALTERNATIVE_FOR_STATEMENT);
+
+  // break can also be caught by an enclosing switch, unlike return, throw and goto
+  private static final Set<Tree.Kind> LOOPS_AND_SWITCHES = EnumSet.of(
+    Tree.Kind.WHILE_STATEMENT,
+    Tree.Kind.DO_WHILE_STATEMENT,
+    Tree.Kind.FOR_STATEMENT,
+    Tree.Kind.ALTERNATIVE_WHILE_STATEMENT,
     Tree.Kind.ALTERNATIVE_FOR_STATEMENT,
     // not loops but can contain break
     Tree.Kind.SWITCH_STATEMENT,
@@ -81,26 +89,26 @@ public class LoopExecutingAtMostOnceCheck extends PHPVisitorCheck {
 
   @Override
   public void visitBreakStatement(BreakStatementTree tree) {
-    checkJump(tree);
+    checkJump(tree, LOOPS_AND_SWITCHES);
   }
 
   @Override
   public void visitReturnStatement(ReturnStatementTree tree) {
-    checkJump(tree);
+    checkJump(tree, LOOPS);
   }
 
   @Override
   public void visitThrowStatement(ThrowStatementTree tree) {
-    checkJump(tree);
+    checkJump(tree, LOOPS);
   }
 
   @Override
   public void visitGotoStatement(GotoStatementTree tree) {
-    checkJump(tree);
+    checkJump(tree, LOOPS);
   }
 
-  private void checkJump(Tree tree) {
-    Tree loop = findAncestorWithKind(tree, LOOPS);
+  private void checkJump(Tree tree, Set<Tree.Kind> ancestorKinds) {
+    Tree loop = findAncestorWithKind(tree, ancestorKinds);
     if (loop == null || loop.is(Tree.Kind.SWITCH_STATEMENT, Tree.Kind.ALTERNATIVE_SWITCH_STATEMENT)) {
       return;
     }
@@ -140,7 +148,10 @@ public class LoopExecutingAtMostOnceCheck extends PHPVisitorCheck {
   }
 
   private static boolean blockInsideLoop(CfgBlock block, Tree loop) {
-    return block.elements().isEmpty() || isDescendant(block.elements().get(0), loop);
+    if (block.elements().isEmpty()) {
+      return block instanceof CfgBranchingBlock branchingBlock && loop.equals(branchingBlock.branchingTree());
+    }
+    return isDescendant(block.elements().get(0), loop);
   }
 
   @CheckForNull

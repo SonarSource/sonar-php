@@ -17,7 +17,9 @@
 package org.sonar.php.checks.utils;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 import org.sonar.php.metrics.LineVisitor;
 import org.sonar.plugins.php.api.tree.Tree;
@@ -146,10 +148,11 @@ public abstract class AbstractDuplicateBranchImplementationCheck extends Abstrac
   }
 
   private static boolean isNontrivial(List<StatementTree> statements) {
-    return statements.stream()
+    Set<Integer> lines = new HashSet<>();
+    statements.stream()
       .flatMap(statement -> statement.is(Kind.BLOCK) ? ((BlockTree) statement).statements().stream() : Stream.of(statement))
-      .mapToInt(LineVisitor::linesOfCode)
-      .sum() > 1;
+      .forEach(statement -> lines.addAll(LineVisitor.linesOfCodeAsSet(statement)));
+    return lines.size() > 1;
   }
 
   protected abstract void reportAllDuplicateBranches(SyntaxToken keyword);

@@ -41,6 +41,10 @@ public class LineVisitor extends PHPVisitorCheck {
     return new LineVisitor(tree).getLinesOfCodeNumber();
   }
 
+  public static Set<Integer> linesOfCodeAsSet(Tree tree) {
+    return new LineVisitor(tree).getLinesOfCode();
+  }
+
   @Override
   public void visitScript(ScriptTree tree) {
     // ignore opening tag

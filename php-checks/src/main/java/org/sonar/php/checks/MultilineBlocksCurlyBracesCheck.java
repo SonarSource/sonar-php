@@ -130,8 +130,8 @@ public class MultilineBlocksCurlyBracesCheck extends AbstractStatementsCheck {
 
     StatementBlock(StatementTree firstStatement, int parentMarginColumn, int parentLastLine) {
       this.firstStatement = firstStatement;
-      lastStatementLine = line(firstStatement);
-      this.firstStatementOneLiner = lastStatementLine == parentLastLine;
+      this.firstStatementOneLiner = line(firstStatement) == parentLastLine;
+      lastStatementLine = lastTokenLine(firstStatement);
       lastStatementColumn = column(firstStatement);
       this.parentMarginColumn = parentMarginColumn;
     }
@@ -157,7 +157,7 @@ public class MultilineBlocksCurlyBracesCheck extends AbstractStatementsCheck {
           return false;
         } else {
           otherStatement.add(statement);
-          lastStatementLine = line;
+          lastStatementLine = lastTokenLine(statement);
           lastStatementColumn = column;
           return true;
         }
