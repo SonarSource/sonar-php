@@ -62,7 +62,7 @@ public class MethodNameReturningBooleanCheck extends PHPVisitorCheck {
   private static boolean returnsBoolean(String line) {
     boolean isPreviousReturnTag = false;
 
-    for (String word : line.split("\\s")) {
+    for (String word : line.split("\\s+")) {
       String s = word.trim();
 
       if (RETURN_TAG.equals(s)) {

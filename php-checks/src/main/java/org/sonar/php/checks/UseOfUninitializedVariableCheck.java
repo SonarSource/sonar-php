@@ -23,7 +23,6 @@ import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -91,10 +90,10 @@ public class UseOfUninitializedVariableCheck extends PHPVisitorCheck {
     "$_SESSION",
     "$GLOBALS",
     "$HTTP_RAW_POST_DATA",
-    "$HTTP_RESPONSE_HEADER",
-    "$PHP_ERRORMSG",
+    "$http_response_header",
+    "$php_errormsg",
     // "$this" is defined only in method, but rule S2014 raises issues when it's used elsewhere
-    "$THIS");
+    "$this");
 
   private static final Set<String> FUNCTION_ALLOWING_ARGUMENT_CHECK;
 
@@ -211,7 +210,7 @@ public class UseOfUninitializedVariableCheck extends PHPVisitorCheck {
       element.accept(visitor);
     }
     visitor.uninitializedVariableReads.entrySet().stream()
-      .filter(e -> !PREDEFINED_VARIABLES.contains(e.getKey().toUpperCase(Locale.ROOT)))
+      .filter(e -> !PREDEFINED_VARIABLES.contains(e.getKey()))
       .forEach(e -> result.computeIfAbsent(e.getKey(), v -> new HashSet<>()).add(e.getValue()));
 
     return result;
