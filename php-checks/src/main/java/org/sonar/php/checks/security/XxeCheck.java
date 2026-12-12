@@ -73,8 +73,8 @@ public class XxeCheck extends PHPVisitorCheck {
       }
     } else if (callee.is(Kind.CLASS_MEMBER_ACCESS) && "build".equals(functionName) &&
       isNamespaceMemberEqualTo("Cake\\Utility\\Xml", callee)) {
-        argument(call, OPTIONS, 1).ifPresent(options -> checkXmlBuildOption(options.value(), options, new HashSet<>()));
-      }
+      argument(call, OPTIONS, 1).ifPresent(options -> checkXmlBuildOption(options.value(), options, new HashSet<>()));
+    }
     super.visitFunctionCall(call);
   }
 
