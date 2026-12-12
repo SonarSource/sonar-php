@@ -118,6 +118,28 @@ class ClassContainingAnonymousClass {
   }
 }
 
+class ClassPassingCallablesToAnonymousClass {
+
+  public function create() {
+    // constructor arguments are evaluated in the enclosing class scope
+    $a = new class([$this, 'usedInStringArgument']) {
+      public function __construct($callback) {}
+    };
+    $b = new class($this->usedInFirstClassCallableArgument(...)) {
+      public function __construct($callback) {}
+    };
+  }
+
+  private function usedInStringArgument() { // OK, referenced by the anonymous class constructor argument
+  }
+
+  private function usedInFirstClassCallableArgument() { // OK, referenced by the anonymous class constructor argument
+  }
+
+  private function unusedNextToAnonymousClass() { // Noncompliant
+  }
+}
+
 // Enums
 enum SimpleEnum {
   private function unused() {} // Noncompliant

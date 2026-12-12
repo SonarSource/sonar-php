@@ -100,12 +100,6 @@ public class AnonymousClassTreeImpl extends PHPTree implements AnonymousClassTre
     return classToken;
   }
 
-  @Nullable
-  @Override
-  public SyntaxToken openParenthesisToken() {
-    return openCurlyBraceToken;
-  }
-
   @Override
   public SeparatedList<CallArgumentTree> callArguments() {
     return callArguments;
@@ -113,8 +107,14 @@ public class AnonymousClassTreeImpl extends PHPTree implements AnonymousClassTre
 
   @Nullable
   @Override
+  public SyntaxToken openParenthesisToken() {
+    return openParenthesisToken;
+  }
+
+  @Nullable
+  @Override
   public SyntaxToken closeParenthesisToken() {
-    return closeCurlyBraceToken;
+    return closeParenthesisToken;
   }
 
   @Nullable
