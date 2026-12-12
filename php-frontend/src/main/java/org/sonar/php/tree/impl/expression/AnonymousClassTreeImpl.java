@@ -100,15 +100,15 @@ public class AnonymousClassTreeImpl extends PHPTree implements AnonymousClassTre
     return classToken;
   }
 
+  @Override
+  public SeparatedList<CallArgumentTree> callArguments() {
+    return callArguments;
+  }
+
   @Nullable
   @Override
   public SyntaxToken openParenthesisToken() {
     return openParenthesisToken;
-  }
-
-  @Override
-  public SeparatedList<CallArgumentTree> callArguments() {
-    return callArguments;
   }
 
   @Nullable
