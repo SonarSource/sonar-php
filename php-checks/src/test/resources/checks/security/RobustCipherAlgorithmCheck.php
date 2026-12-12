@@ -5,9 +5,11 @@ $ciphertext = mcrypt_encrypt(MCRYPT_TRIPLEDES, $key, $plaintext, $mode); // Nonc
 $ciphertext = mcrypt_encrypt(MCRYPT_3DES, $key, $plaintext, $mode); // Noncompliant
 $ciphertext = mcrypt_encrypt(MCRYPT_BLOWFISH, $key, $plaintext, $mode); // Noncompliant
 $ciphertext = mcrypt_encrypt(MCRYPT_RC2, $key, $plaintext, $mode); // Noncompliant
+$ciphertext = mcrypt_encrypt(MCRYPT_RC4, $key, $plaintext, $mode); // Noncompliant
 $mcrypt_arcfour = MCRYPT_ARCFOUR;
 $c7 = mcrypt_encrypt($mcrypt_arcfour, $key, $plaintext, MCRYPT_MODE_STREAM); // Noncompliant
 mcrypt_encrypt(MCRYPT_ARCFOUR, $key, $plaintext, MCRYPT_MODE_STREAM); // Noncompliant
+mcrypt_encrypt(MCRYPT_ARCFOUR_IV, $key, $plaintext, MCRYPT_MODE_STREAM); // Noncompliant
 
 $ciphertext_raw = openssl_encrypt($plaintext, "BF-CBC", $key, $options=OPENSSL_RAW_DATA, $iv); // Noncompliant
 $ciphertext_raw = openssl_encrypt($plaintext, "BF-ECB", $key, $options=OPENSSL_RAW_DATA, $iv); // Noncompliant

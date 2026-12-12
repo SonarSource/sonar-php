@@ -39,7 +39,9 @@ public class RobustCipherAlgorithmCheck extends FunctionArgumentCheck {
         "mcrypt_3des",
         "mcrypt_blowfish",
         "mcrypt_rc2",
-        "mcrypt_arcfour"))
+        "mcrypt_rc4",
+        "mcrypt_arcfour",
+        "mcrypt_arcfour_iv"))
       .build();
 
     checkArgument(tree, "mcrypt_encrypt", mcryptMatcher);
