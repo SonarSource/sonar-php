@@ -18,13 +18,17 @@ package org.sonar.php.checks.security;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.sonar.check.Rule;
 import org.sonar.php.checks.utils.CheckUtils;
 import org.sonar.php.tree.TreeUtils;
+import org.sonar.php.tree.impl.VariableIdentifierTreeImpl;
 import org.sonar.php.tree.impl.declaration.ClassNamespaceNameTreeImpl;
 import org.sonar.php.tree.impl.expression.MemberAccessTreeImpl;
+import org.sonar.plugins.php.api.symbols.Symbol;
 import org.sonar.plugins.php.api.tree.Tree;
 import org.sonar.plugins.php.api.tree.declaration.CallArgumentTree;
 import org.sonar.plugins.php.api.tree.declaration.NamespaceNameTree;
@@ -69,7 +73,7 @@ public class XxeCheck extends PHPVisitorCheck {
       }
     } else if (callee.is(Kind.CLASS_MEMBER_ACCESS) && "build".equals(functionName) &&
       isNamespaceMemberEqualTo("Cake\\Utility\\Xml", callee)) {
-        argument(call, OPTIONS, 1).ifPresent(options -> checkXmlBuildOption(options.value(), options));
+        argument(call, OPTIONS, 1).ifPresent(options -> checkXmlBuildOption(options.value(), options, new HashSet<>()));
       }
     super.visitFunctionCall(call);
   }
@@ -98,11 +102,14 @@ public class XxeCheck extends PHPVisitorCheck {
     }
   }
 
-  private void checkXmlBuildOption(ExpressionTree optionValue, Tree optionArgument) {
+  private void checkXmlBuildOption(ExpressionTree optionValue, Tree optionArgument, Set<Symbol> visitedSymbols) {
     if (optionValue.is(Kind.VARIABLE_IDENTIFIER)) {
+      Symbol symbol = ((VariableIdentifierTreeImpl) optionValue).symbol();
+      if (symbol == null || !visitedSymbols.add(symbol)) {
+        return;
+      }
       CheckUtils.uniqueAssignedValue((VariableIdentifierTree) optionValue)
-        .filter(uniqueValue -> !uniqueValue.toString().equals(optionArgument.toString()))
-        .ifPresent(assignedValue -> checkXmlBuildOption(assignedValue, optionArgument));
+        .ifPresent(assignedValue -> checkXmlBuildOption(assignedValue, optionArgument, visitedSymbols));
     } else if (optionValue.is(ARRAY)) {
       arrayValue((ArrayInitializerTree) optionValue, "loadEntities")
         .ifPresent(loadEntitiesValue -> raiseIssueIfTrue(loadEntitiesValue, optionArgument));
