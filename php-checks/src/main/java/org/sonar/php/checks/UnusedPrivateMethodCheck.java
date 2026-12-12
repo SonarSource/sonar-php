@@ -186,10 +186,20 @@ public class UnusedPrivateMethodCheck extends PHPVisitorCheck {
 
   @Override
   public void visitAnonymousClass(AnonymousClassTree tree) {
+    // Attributes and constructor arguments are evaluated in the enclosing scope:
+    // collect their usages into the enclosing class state.
+    scan(tree.attributeGroups());
+    scan(tree.callArguments());
+
     usageStateStack.push(usageState);
     usageState = new UsageState();
     try {
-      super.visitAnonymousClass(tree);
+      NamespaceNameTree superClass = tree.superClass();
+      if (superClass != null) {
+        superClass.accept(this);
+      }
+      scan(tree.superInterfaces());
+      scan(tree.members());
 
       checkClass(tree);
     } finally {
