@@ -31,6 +31,8 @@ import org.sonar.plugins.php.api.tree.expression.BinaryExpressionTree;
 import org.sonar.plugins.php.api.tree.expression.ConditionalExpressionTree;
 import org.sonar.plugins.php.api.tree.expression.ExpressionTree;
 import org.sonar.plugins.php.api.tree.expression.FunctionCallTree;
+import org.sonar.plugins.php.api.tree.expression.MatchConditionClauseTree;
+import org.sonar.plugins.php.api.tree.expression.MatchExpressionTree;
 import org.sonar.plugins.php.api.tree.statement.ForStatementTree;
 import org.sonar.plugins.php.api.visitors.PHPVisitorCheck;
 import org.sonar.plugins.php.api.visitors.PreciseIssue;
@@ -42,6 +44,7 @@ public class UseOfEmptyReturnValueCheck extends PHPVisitorCheck {
 
   private static final String MESSAGE = "Remove this use of the output from \"%1$s\"; \"%1$s\" doesn't return anything.";
   private static final String SECONDARY_MESSAGE = "Function definition.";
+  private static final String UNRESOLVED_FUNCTION_NAME = "<unknown_function>";
 
   private static final Set<String> VOID_FUNCTIONS = CheckUtils.lowerCaseSet(
     // http://php.net/manual/en/function.halt-compiler.php
@@ -166,22 +169,14 @@ public class UseOfEmptyReturnValueCheck extends PHPVisitorCheck {
     "header_remove",
     // http://php.net/manual/en/function.ibase-blob-add.php
     "ibase_blob_add",
-    // http://php.net/manual/en/function.imagecolorset.php
-    "imagecolorset",
     // http://php.net/manual/en/function.imagepalettecopy.php
     "imagepalettecopy",
-    // http://php.net/manual/en/imagick.setregistry.php
-    "imagick::setregistry",
     // http://php.net/manual/en/function.ini-restore.php
     "ini_restore",
-    // http://php.net/manual/en/intlchar.enumcharnames.php
-    "intlchar::enumcharnames",
     // http://php.net/manual/en/intlchar.enumchartypes.php
     "intlchar::enumchartypes",
     // http://php.net/manual/en/function.libxml-clear-errors.php
     "libxml_clear_errors",
-    // http://php.net/manual/en/function.libxml-set-external-entity-loader.php
-    "libxml_set_external_entity_loader",
     // http://php.net/manual/en/function.libxml-set-streams-context.php
     "libxml_set_streams_context",
     // http://php.net/manual/en/function.m-destroyengine.php
@@ -209,7 +204,7 @@ public class UseOfEmptyReturnValueCheck extends PHPVisitorCheck {
     // http://php.net/manual/en/function.mongodb.driver.monitoring.addsubscriber.php
     "mongodb\\driver\\monitoring\\addsubscriber",
     // http://php.net/manual/en/function.mongodb.driver.monitoring.removesubscriber.php
-    "mongodb\\driver\\monitoring\\addsubscriber",
+    "mongodb\\driver\\monitoring\\removesubscriber",
     // http://php.net/manual/en/mongolog.setlevel.php
     "mongolog::setlevel",
     // http://php.net/manual/en/mongolog.setmodule.php
@@ -262,10 +257,6 @@ public class UseOfEmptyReturnValueCheck extends PHPVisitorCheck {
     "mysqli_stmt_free_result",
     // http://php.net/manual/en/function.newt-bell.php
     "newt_bell",
-    // http://php.net/manual/en/function.ob-clean.php
-    "ob_clean",
-    // http://php.net/manual/en/function.ob-flush.php
-    "ob_flush",
     // http://php.net/manual/en/function.ob-implicit-flush.php
     "ob_implicit_flush",
     // http://php.net/manual/en/function.oci-internal-debug.php
@@ -282,8 +273,6 @@ public class UseOfEmptyReturnValueCheck extends PHPVisitorCheck {
     "openssl_x509_free",
     // http://php.net/manual/en/function.parse-str.php
     "parse_str",
-    // http://php.net/manual/en/function.passthru.php
-    "passthru",
     // http://php.net/manual/en/function.readline-callback-read-char.php
     "readline_callback_read_char",
     // http://php.net/manual/en/function.readline-on-new-line.php
@@ -298,18 +287,8 @@ public class UseOfEmptyReturnValueCheck extends PHPVisitorCheck {
     "rewinddir",
     // http://php.net/manual/en/function.rrdc-disconnect.php
     "rrdc_disconnect",
-    // http://php.net/manual/en/function.session-abort.php
-    "session_abort",
     // http://php.net/manual/en/function.session-register-shutdown.php
     "session_register_shutdown",
-    // http://php.net/manual/en/function.session-reset.php
-    "session_reset",
-    // http://php.net/manual/en/function.session-set-cookie-params.php
-    "session_set_cookie_params",
-    // http://php.net/manual/en/function.session-unset.php
-    "session_unset",
-    // http://php.net/manual/en/function.session-write-close.php
-    "session_write_close",
     // http://php.net/manual/en/function.setproctitle.php
     "setproctitle",
     // http://php.net/manual/en/function.shmop-close.php
@@ -387,39 +366,45 @@ public class UseOfEmptyReturnValueCheck extends PHPVisitorCheck {
   public void visitFunctionCall(FunctionCallTree tree) {
     String functionName = CheckUtils.getFunctionName(tree);
     FunctionSymbol functionSymbol = Symbols.get(tree);
-    if (parentUseValue(tree) && (isVoidBuiltin(functionName) || isVoidSymbol(functionSymbol))) {
+    if (parentUseValue(tree) && (isVoidBuiltin(functionSymbol, functionName) || isVoidSymbol(functionSymbol))) {
       PreciseIssue issue = context().newIssue(this, tree.callee(), String.format(MESSAGE, functionName));
-      if (functionSymbol != null) {
-        issue.secondary(functionSymbol.location(), SECONDARY_MESSAGE);
-      }
+      issue.secondary(functionSymbol.location(), SECONDARY_MESSAGE);
     }
     super.visitFunctionCall(tree);
   }
 
   /**
-   * Verify if the used function can be found in a list of known builtin functions with no return value.
+   * Verify if the resolved function identity can be found in a list of known builtin functions with no return value.
+   * A known (user-defined) function is never considered as a builtin. The written name is only used as a fallback
+   * when no resolution was performed for the call (e.g. "exit" or "die").
    */
-  private static boolean isVoidBuiltin(@Nullable String functionName) {
-    return functionName != null && VOID_FUNCTIONS.contains(functionName.toLowerCase(Locale.ROOT));
+  private static boolean isVoidBuiltin(FunctionSymbol functionSymbol, @Nullable String functionName) {
+    if (!functionSymbol.isUnknownSymbol()) {
+      return false;
+    }
+    String resolvedName = functionSymbol.qualifiedName().toString();
+    String name = UNRESOLVED_FUNCTION_NAME.equals(resolvedName) ? functionName : resolvedName;
+    return name != null && VOID_FUNCTIONS.contains(name.toLowerCase(Locale.ROOT));
   }
 
   /**
-   * If there is a symbol for the function, verify that the function has a return value.
+   * If there is a symbol for the function, verify that the function has no return value.
    * If the symbol belongs to a method, also verify that the method is not abstract.
-   * If there is a return type declared that is not void, don't consider it as a void symbol.
+   * If the function has an explicitly declared void return type, consider it void regardless of a bare "return;" statement.
+   * Otherwise, fall back to whether a return statement was encountered.
    */
   private static boolean isVoidSymbol(FunctionSymbol functionSymbol) {
-    return !functionSymbol.isUnknownSymbol() && !functionSymbol.hasReturn()
-      && isNotAbstractMethod(functionSymbol)
-      && isReturnTypeNotDeclaredOrVoid(functionSymbol);
+    if (functionSymbol.isUnknownSymbol() || !isNotAbstractMethod(functionSymbol)) {
+      return false;
+    }
+    if (functionSymbol.returnType().isPresent()) {
+      return functionSymbol.returnType().isVoid();
+    }
+    return !functionSymbol.hasReturn();
   }
 
   private static boolean isNotAbstractMethod(FunctionSymbol functionSymbol) {
     return !(functionSymbol instanceof MethodSymbol methodSymbol) || methodSymbol.isAbstract().isFalse();
-  }
-
-  private static boolean isReturnTypeNotDeclaredOrVoid(FunctionSymbol functionSymbol) {
-    return !functionSymbol.returnType().isPresent() || functionSymbol.returnType().isVoid();
   }
 
   /**
@@ -431,7 +416,11 @@ public class UseOfEmptyReturnValueCheck extends PHPVisitorCheck {
 
     if (parent.is(Kind.NEW_EXPRESSION, Kind.EXPRESSION_STATEMENT, Kind.ARROW_FUNCTION_EXPRESSION)) {
       return false;
-    } else if (parent.is(Kind.PARENTHESISED_EXPRESSION, Kind.ERROR_CONTROL, Kind.MATCH_CONDITION_CLAUSE, Kind.MATCH_DEFAULT_CLAUSE, Kind.MATCH_EXPRESSION)) {
+    } else if (parent.is(Kind.MATCH_EXPRESSION)) {
+      return child == ((MatchExpressionTree) parent).expression() || parentUseValue(parent);
+    } else if (parent.is(Kind.MATCH_CONDITION_CLAUSE)) {
+      return ((MatchConditionClauseTree) parent).conditions().contains(child) || parentUseValue(parent);
+    } else if (parent.is(Kind.PARENTHESISED_EXPRESSION, Kind.ERROR_CONTROL, Kind.MATCH_DEFAULT_CLAUSE)) {
       return parentUseValue(parent);
     } else if (parent.is(Kind.CONDITIONAL_AND, Kind.ALTERNATIVE_CONDITIONAL_AND, Kind.CONDITIONAL_OR, Kind.ALTERNATIVE_CONDITIONAL_OR)) {
       return child == ((BinaryExpressionTree) parent).leftOperand() || parentUseValue(parent);
