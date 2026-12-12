@@ -32,8 +32,8 @@ public class LowerCaseColorCheck extends PHPSubscriptionCheck {
   public static final String KEY = "S2038";
   private static final String MESSAGE = "Replace \"%s\" with \"%s\".";
 
-  private static final Pattern COLOR_REGEXP = Pattern.compile("#[A-Fa-f0-9]{3,6}");
-  private static final Pattern COLOR_REGEXP_UPPER_CASE = Pattern.compile("#[A-F0-9]{3,6}");
+  private static final Pattern COLOR_REGEXP = Pattern.compile("#([A-Fa-f0-9]{3}|[A-Fa-f0-9]{4}|[A-Fa-f0-9]{6}|[A-Fa-f0-9]{8})");
+  private static final Pattern COLOR_REGEXP_UPPER_CASE = Pattern.compile("#([A-F0-9]{3}|[A-F0-9]{4}|[A-F0-9]{6}|[A-F0-9]{8})");
 
   @Override
   public List<Kind> nodesToVisit() {
