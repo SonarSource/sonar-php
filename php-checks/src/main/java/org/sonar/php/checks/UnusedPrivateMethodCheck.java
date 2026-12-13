@@ -36,6 +36,7 @@ import org.sonar.php.tree.symbols.HasClassSymbol;
 import org.sonar.plugins.php.api.symbols.Symbol;
 import org.sonar.plugins.php.api.symbols.Symbol.Kind;
 import org.sonar.plugins.php.api.tree.Tree;
+import org.sonar.plugins.php.api.tree.declaration.CallArgumentTree;
 import org.sonar.plugins.php.api.tree.declaration.ClassDeclarationTree;
 import org.sonar.plugins.php.api.tree.declaration.ClassMemberTree;
 import org.sonar.plugins.php.api.tree.declaration.ClassTree;
@@ -185,9 +186,17 @@ public class UnusedPrivateMethodCheck extends PHPVisitorCheck {
 
   @Override
   public void visitAnonymousClass(AnonymousClassTree tree) {
+    // Constructor arguments are evaluated in the enclosing scope: record their usages against the enclosing class
+    tree.callArguments().forEach(argument -> argument.accept(this));
+
     classUsageStateStack.push(new ClassUsageState());
     try {
-      super.visitAnonymousClass(tree);
+      // Visit the rest of the anonymous class without visiting the constructor arguments a second time
+      ((PHPTree) tree).childrenIterator().forEachRemaining(child -> {
+        if (child != null && !(child instanceof CallArgumentTree)) {
+          child.accept(this);
+        }
+      });
 
       checkClass(tree);
     } finally {
