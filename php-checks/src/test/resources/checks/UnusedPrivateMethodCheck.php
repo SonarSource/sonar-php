@@ -327,3 +327,21 @@ class UsageInOtherClassFirstClassCallable
   {
   }
 }
+
+class UsageInAnonymousClassConstructorArguments
+{
+  public function create()
+  {
+    return new class($this->firstClassCallableHelper(...), [$this, 'stringLiteralHelper']) {
+      public function __construct($a, $b) {}
+    };
+  }
+
+  private function firstClassCallableHelper() // Compliant - used in anonymous class constructor arguments
+  {
+  }
+
+  private function stringLiteralHelper() // Compliant - used in anonymous class constructor arguments
+  {
+  }
+}
