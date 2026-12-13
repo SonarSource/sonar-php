@@ -263,30 +263,6 @@
         "id" : -1,
         "physicalLocation" : {
           "artifactLocation" : {
-            "uri" : "PHP_CodeSniffer:src/Standards/Generic/Tests/Commenting/TodoUnitTest.inc",
-            "index" : -1
-          },
-          "region" : {
-            "startLine" : 23,
-            "startColumn" : 1,
-            "endLine" : 23,
-            "endColumn" : 8
-          }
-        }
-      } ],
-      "rank" : -1.0
-    }, {
-      "ruleId" : "php:S1135",
-      "ruleIndex" : -1,
-      "kind" : "fail",
-      "level" : "warning",
-      "message" : {
-        "text" : "Complete the task associated to this \"TODO\" comment."
-      },
-      "locations" : [ {
-        "id" : -1,
-        "physicalLocation" : {
-          "artifactLocation" : {
             "uri" : "PHP_CodeSniffer:src/Standards/Generic/Tests/Commenting/TodoUnitTest.php",
             "index" : -1
           },
