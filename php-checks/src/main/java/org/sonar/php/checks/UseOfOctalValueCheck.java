@@ -30,6 +30,7 @@ public class UseOfOctalValueCheck extends PHPVisitorCheck {
 
   // Pattern syntax from https://www.php.net/manual/en/language.types.integer.php#language.types.integer.syntax
   private static final Pattern OCTAL_NUMERIC_PATTERN = Pattern.compile("^0[0-7]+(_[0-7]+)?+$");
+  private static final Pattern BELOW_EIGHT_PATTERN = Pattern.compile("0*[0-7]");
 
   @Override
   public void visitLiteral(LiteralTree tree) {
@@ -53,6 +54,6 @@ public class UseOfOctalValueCheck extends PHPVisitorCheck {
    * Also values like "03" should not raise an issue because they are used in dates.
    */
   private static boolean isException(String value) {
-    return value.length() == 4 || value.length() == 2;
+    return value.length() == 4 || BELOW_EIGHT_PATTERN.matcher(value).matches();
   }
 }
