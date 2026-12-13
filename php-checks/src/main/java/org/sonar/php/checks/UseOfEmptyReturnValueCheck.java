@@ -275,6 +275,8 @@ public class UseOfEmptyReturnValueCheck extends PHPVisitorCheck {
     "parse_str",
     // http://php.net/manual/en/function.readline-callback-read-char.php
     "readline_callback_read_char",
+    // http://php.net/manual/en/function.readline-on-new-line.php
+    "readline_on_new_line",
     // http://php.net/manual/en/function.readline-redisplay.php
     "readline_redisplay",
     // http://php.net/manual/en/function.register-shutdown-function.php
