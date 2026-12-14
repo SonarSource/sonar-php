@@ -118,6 +118,27 @@ class ClassContainingAnonymousClass {
   }
 }
 
+class ClassUsingMethodsInAnonymousClassArguments {
+
+  public function createAnonymousClasses() {
+    $first = new class([$this, 'usedInArgumentLiteral']) {
+      public function __construct($callback) {}
+    };
+    $second = new class($this->usedInArgumentCallable(...)) {
+      public function __construct($callback) {}
+    };
+  }
+
+  private function usedInArgumentLiteral() {          // Compliant - used in anonymous class constructor argument
+  }
+
+  private function usedInArgumentCallable() {         // Compliant - used in anonymous class constructor argument
+  }
+
+  private function unusedWithAnonymousArgument() {    // Noncompliant
+  }
+}
+
 // Enums
 enum SimpleEnum {
   private function unused() {} // Noncompliant
