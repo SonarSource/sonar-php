@@ -19,7 +19,6 @@ package org.sonar.php.tree.impl.declaration;
 import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
-import org.sonar.php.parser.TreeFactory.Tuple;
 import org.sonar.php.tree.impl.PHPTree;
 import org.sonar.php.tree.impl.lexical.InternalSyntaxToken;
 import org.sonar.php.utils.collections.IteratorUtils;
@@ -55,9 +54,11 @@ public class ParameterTreeImpl extends PHPTree implements ParameterTree {
     List<AttributeGroupTree> attributeGroups,
     List<SyntaxToken> promotionModifiers,
     @Nullable DeclaredTypeTree type,
-    Tuple<InternalSyntaxToken, InternalSyntaxToken> referenceAndEllipsisTokens,
+    @Nullable InternalSyntaxToken referenceToken,
+    @Nullable InternalSyntaxToken ellipsisToken,
     VariableIdentifierTree variableIdentifier,
-    @Nullable Tuple<InternalSyntaxToken, ExpressionTree> equalTokenAndInitValue,
+    @Nullable InternalSyntaxToken equalToken,
+    @Nullable ExpressionTree initValue,
     @Nullable PropertyHookListTree propertyHookList) {
     this.attributeGroups = attributeGroups;
     this.promotionModifiers = promotionModifiers;
@@ -73,11 +74,11 @@ public class ParameterTreeImpl extends PHPTree implements ParameterTree {
     }
 
     this.type = type;
-    this.referenceToken = referenceAndEllipsisTokens.first();
-    this.ellipsisToken = referenceAndEllipsisTokens.second();
+    this.referenceToken = referenceToken;
+    this.ellipsisToken = ellipsisToken;
     this.variableIdentifier = variableIdentifier;
-    this.equalToken = equalTokenAndInitValue == null ? null : equalTokenAndInitValue.first();
-    this.initValue = equalTokenAndInitValue == null ? null : equalTokenAndInitValue.second();
+    this.equalToken = equalToken;
+    this.initValue = initValue;
     this.propertyHookList = propertyHookList;
   }
 
