@@ -45,15 +45,16 @@ public class FunctionExpressionTreeImpl extends PHPTree implements FunctionExpre
   private final BlockTree body;
 
   public FunctionExpressionTreeImpl(
-    FunctionExpressionHeader header,
+    List<AttributeGroupTree> attributeGroups,
+    @Nullable InternalSyntaxToken staticToken,
     InternalSyntaxToken functionToken,
     @Nullable InternalSyntaxToken referenceToken,
     ParameterListTree parameters,
     @Nullable LexicalVariablesTree lexicalVars,
     @Nullable ReturnTypeClauseTree returnTypeClause,
     BlockTree body) {
-    this.attributeGroups = header.attributeGroups();
-    this.staticToken = header.staticToken();
+    this.attributeGroups = attributeGroups;
+    this.staticToken = staticToken;
     this.functionToken = functionToken;
     this.referenceToken = referenceToken;
     this.parameters = parameters;

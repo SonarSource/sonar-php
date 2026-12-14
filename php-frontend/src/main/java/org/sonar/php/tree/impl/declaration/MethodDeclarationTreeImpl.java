@@ -19,7 +19,6 @@ package org.sonar.php.tree.impl.declaration;
 import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
-import org.sonar.php.parser.TreeFactory.Tuple;
 import org.sonar.php.symbols.MethodSymbol;
 import org.sonar.php.tree.impl.PHPTree;
 import org.sonar.php.tree.impl.lexical.InternalSyntaxToken;
@@ -49,15 +48,16 @@ public class MethodDeclarationTreeImpl extends PHPTree implements MethodDeclarat
   private MethodSymbol symbol;
 
   public MethodDeclarationTreeImpl(
-    Tuple<List<AttributeGroupTree>, List<SyntaxToken>> attributeGroupsAndModifiers,
+    List<AttributeGroupTree> attributeGroups,
+    List<SyntaxToken> modifiersToken,
     InternalSyntaxToken functionToken,
     @Nullable InternalSyntaxToken referenceToken,
     NameIdentifierTree name,
     ParameterListTree parameters,
     @Nullable ReturnTypeClauseTree returnTypeClause,
     Tree body) {
-    this.attributeGroups = attributeGroupsAndModifiers.first();
-    this.modifiersToken = attributeGroupsAndModifiers.second();
+    this.attributeGroups = attributeGroups;
+    this.modifiersToken = modifiersToken;
     this.functionToken = functionToken;
     this.referenceToken = referenceToken;
     this.name = name;

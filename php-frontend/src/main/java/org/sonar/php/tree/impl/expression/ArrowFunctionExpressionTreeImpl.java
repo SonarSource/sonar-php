@@ -20,7 +20,6 @@ import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
 import org.sonar.php.tree.impl.PHPTree;
-import org.sonar.php.tree.impl.expression.FunctionExpressionTreeImpl.FunctionExpressionHeader;
 import org.sonar.php.tree.impl.lexical.InternalSyntaxToken;
 import org.sonar.php.utils.collections.IteratorUtils;
 import org.sonar.plugins.php.api.tree.Tree;
@@ -46,15 +45,16 @@ public class ArrowFunctionExpressionTreeImpl extends PHPTree implements ArrowFun
   private final ExpressionTree body;
 
   public ArrowFunctionExpressionTreeImpl(
-    FunctionExpressionHeader header,
+    List<AttributeGroupTree> attributeGroups,
+    @Nullable InternalSyntaxToken staticToken,
     InternalSyntaxToken fnToken,
     @Nullable InternalSyntaxToken referenceToken,
     ParameterListTree parameters,
     @Nullable ReturnTypeClauseTree returnTypeClause,
     InternalSyntaxToken doubleArrowToken,
     ExpressionTree body) {
-    this.attributeGroups = header.attributeGroups();
-    this.staticToken = header.staticToken();
+    this.attributeGroups = attributeGroups;
+    this.staticToken = staticToken;
     this.fnToken = fnToken;
     this.referenceToken = referenceToken;
     this.parameters = parameters;

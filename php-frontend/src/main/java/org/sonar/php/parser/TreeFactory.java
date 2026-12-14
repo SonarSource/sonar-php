@@ -494,20 +494,19 @@ public class TreeFactory {
   }
 
   public MethodDeclarationTree methodDeclaration(
-    Tuple<Optional<List<AttributeGroupTree>>, Optional<List<SyntaxToken>>> attributesAndModifiers,
+    Optional<List<AttributeGroupTree>> attributes,
+    Optional<List<SyntaxToken>> modifiers,
     InternalSyntaxToken functionToken,
     Optional<InternalSyntaxToken> referenceToken,
     NameIdentifierTree name,
     ParameterListTree parameters,
     Optional<ReturnTypeClauseTree> returnTypeClause,
     Tree body) {
-    Optional<List<AttributeGroupTree>> attributes = attributesAndModifiers.first();
-    Optional<List<SyntaxToken>> modifiers = attributesAndModifiers.second();
     if (!"__construct".equalsIgnoreCase(name.text())) {
       throwOnParameterWithVisibility(parameters);
     }
-    return new MethodDeclarationTreeImpl(
-      new Tuple<>(attributes.or(Collections.emptyList()), optionalList(modifiers)),
+    return new MethodDeclarationTreeImpl(attributes.or(Collections.emptyList()),
+      optionalList(modifiers),
       functionToken,
       referenceToken.orNull(),
       name,
@@ -557,13 +556,22 @@ public class TreeFactory {
     InternalSyntaxToken identifier,
     Optional<Tuple<InternalSyntaxToken, ExpressionTree>> eqAndInitValue,
     Optional<PropertyHookListTree> propertyHookList) {
+    InternalSyntaxToken eqToken = null;
+    ExpressionTree initValue = null;
+    if (eqAndInitValue.isPresent()) {
+      eqToken = eqAndInitValue.get().first();
+      initValue = eqAndInitValue.get().second();
+    }
+
     VariableIdentifierTree varIdentifier = new VariableIdentifierTreeImpl(identifier);
     return new ParameterTreeImpl(attributeGroups.or(Collections.emptyList()),
       promotionModifiers.or(Collections.emptyList()),
       type.orNull(),
-      new Tuple<>(ampersand.orNull(), ellipsis.orNull()),
+      ampersand.orNull(),
+      ellipsis.orNull(),
       varIdentifier,
-      eqAndInitValue.orNull(),
+      eqToken,
+      initValue,
       propertyHookList.orNull());
   }
 
@@ -634,7 +642,9 @@ public class TreeFactory {
       name,
       extendsToken,
       interfaceList,
-      new ClassDeclarationTreeImpl.ClassBody(openCurlyBraceToken, optionalList(members), closeCurlyBraceToken));
+      openCurlyBraceToken,
+      optionalList(members),
+      closeCurlyBraceToken);
   }
 
   public ClassDeclarationTree traitDeclaration(
@@ -645,42 +655,38 @@ public class TreeFactory {
       attributes.or(Collections.emptyList()),
       traitToken,
       name,
-      new ClassDeclarationTreeImpl.ClassBody(openCurlyBraceToken, optionalList(members), closeCurlyBraceToken));
+      openCurlyBraceToken,
+      optionalList(members),
+      closeCurlyBraceToken);
   }
 
   public ClassDeclarationTree classDeclaration(
-    Tuple<Optional<List<AttributeGroupTree>>, Optional<List<SyntaxToken>>> attributesAndModifiers,
+    Optional<List<AttributeGroupTree>> attributes, Optional<List<SyntaxToken>> modifiers,
     InternalSyntaxToken classToken, NameIdentifierTree name,
-    Tuple<Optional<Tuple<InternalSyntaxToken, NamespaceNameTree>>, Optional<Tuple<InternalSyntaxToken, SeparatedListImpl<NamespaceNameTree>>>> extendsAndImplementsClause,
+    Optional<Tuple<InternalSyntaxToken, NamespaceNameTree>> extendsClause,
+    Optional<Tuple<InternalSyntaxToken, SeparatedListImpl<NamespaceNameTree>>> implementsClause,
     InternalSyntaxToken openCurlyBrace, Optional<List<ClassMemberTree>> members, InternalSyntaxToken closeCurlyBrace) {
-    Optional<List<AttributeGroupTree>> attributes = attributesAndModifiers.first();
-    Optional<List<SyntaxToken>> modifiers = attributesAndModifiers.second();
-    Optional<Tuple<InternalSyntaxToken, NamespaceNameTree>> extendsClause = extendsAndImplementsClause.first();
-    Optional<Tuple<InternalSyntaxToken, SeparatedListImpl<NamespaceNameTree>>> implementsClause = extendsAndImplementsClause.second();
     return ClassDeclarationTreeImpl.createClass(
       attributes.or(Collections.emptyList()),
       modifiers.or(Collections.emptyList()),
-      classToken, name,
-      new ClassDeclarationTreeImpl.ClassInheritance(extendsToken(extendsClause), superClass(extendsClause),
-        implementsToken(implementsClause), superInterfaces(implementsClause)),
-      new ClassDeclarationTreeImpl.ClassBody(openCurlyBrace, optionalList(members), closeCurlyBrace));
+      classToken, name, extendsToken(extendsClause), superClass(extendsClause),
+      implementsToken(implementsClause), superInterfaces(implementsClause),
+      openCurlyBrace, optionalList(members), closeCurlyBrace);
   }
 
-  public EnumDeclarationTree enumDeclaration(
-    Tuple<Optional<List<AttributeGroupTree>>, SyntaxToken> attributesAndEnumToken,
+  public EnumDeclarationTree enumDeclaration(Optional<List<AttributeGroupTree>> attributes,
+    SyntaxToken enumToken,
     NameIdentifierTree name,
     Optional<Tuple<InternalSyntaxToken, TypeTree>> colonAndType,
     Optional<Tuple<InternalSyntaxToken, SeparatedListImpl<NamespaceNameTree>>> implementsClause,
     SyntaxToken openCurlyBraceToken,
     Optional<List<ClassMemberTree>> members,
     SyntaxToken closeCurlyBraceToken) {
-    Optional<List<AttributeGroupTree>> attributes = attributesAndEnumToken.first();
-    SyntaxToken enumToken = attributesAndEnumToken.second();
     SyntaxToken typeColonToken = colonAndType.isPresent() ? colonAndType.get().first() : null;
     TypeTree backingType = colonAndType.isPresent() ? colonAndType.get().second() : null;
     return new EnumDeclarationTreeImpl(attributes.or(Collections.emptyList()), enumToken, name, typeColonToken, backingType,
-      new ClassDeclarationTreeImpl.ClassInheritance(null, null, implementsToken(implementsClause), superInterfaces(implementsClause)),
-      new ClassDeclarationTreeImpl.ClassBody(openCurlyBraceToken, members.or(Collections.emptyList()), closeCurlyBraceToken));
+      implementsToken(implementsClause), superInterfaces(implementsClause), openCurlyBraceToken,
+      members.or(Collections.emptyList()), closeCurlyBraceToken);
   }
 
   public EnumCaseTree enumCase(Optional<List<AttributeGroupTree>> attributes, SyntaxToken caseToken, NameIdentifierTree name,
@@ -752,19 +758,19 @@ public class TreeFactory {
   public UseStatementTree groupUseStatement(
     InternalSyntaxToken useToken,
     Optional<InternalSyntaxToken> useTypeToken,
-    Tuple<NamespaceNameTree, InternalSyntaxToken> prefixAndNsSeparator,
+    NamespaceNameTree prefix,
+    InternalSyntaxToken nsSeparator,
     InternalSyntaxToken lCurlyBrace,
     UseClauseTree firstDeclaration,
     Optional<List<Tuple<InternalSyntaxToken, UseClauseTree>>> additionalDeclarations,
-    Tuple<Optional<InternalSyntaxToken>, Tuple<InternalSyntaxToken, InternalSyntaxToken>> trailingCommaAndRCurlyBraceAndEosToken) {
-    Optional<InternalSyntaxToken> trailingComma = trailingCommaAndRCurlyBraceAndEosToken.first();
-    InternalSyntaxToken rCurlyBrace = trailingCommaAndRCurlyBraceAndEosToken.second().first();
-    InternalSyntaxToken eosToken = trailingCommaAndRCurlyBraceAndEosToken.second().second();
+    Optional<InternalSyntaxToken> trailingComma,
+    InternalSyntaxToken rCurlyBrace,
+    InternalSyntaxToken eosToken) {
     SeparatedListImpl<UseClauseTree> declarations = separatedList(firstDeclaration, additionalDeclarations, trailingComma.orNull());
     return UseStatementTreeImpl.createGroupUseStatement(
       useToken,
       useTypeToken.orNull(),
-      new UseStatementTreeImpl.GroupPrefix(prefixAndNsSeparator.first(), prefixAndNsSeparator.second()),
+      new UseStatementTreeImpl.GroupPrefix(prefix, nsSeparator),
       lCurlyBrace,
       declarations,
       rCurlyBrace,
@@ -927,20 +933,39 @@ public class TreeFactory {
     InternalSyntaxToken closeParenthesisToken) {
     return new ForEachStatementHeader(
       forEachToken, openParenthesisToken,
-      expression, asToken, optionalKey.orNull(), value,
+      expression, asToken, getForEachKey(optionalKey), getForEachArrow(optionalKey), value,
       closeParenthesisToken);
+  }
+
+  @Nullable
+  private static ExpressionTree getForEachKey(Optional<Tuple<ExpressionTree, InternalSyntaxToken>> optionalKey) {
+    if (optionalKey.isPresent()) {
+      return optionalKey.get().first();
+    } else {
+      return null;
+    }
+  }
+
+  @Nullable
+  private static InternalSyntaxToken getForEachArrow(Optional<Tuple<ExpressionTree, InternalSyntaxToken>> optionalKey) {
+    if (optionalKey.isPresent()) {
+      return optionalKey.get().second();
+    } else {
+      return null;
+    }
   }
 
   public ForStatementHeader forStatementHeader(
     InternalSyntaxToken forToken, InternalSyntaxToken lParenthesis,
-    Tuple<Optional<SeparatedListImpl<ExpressionTree>>, InternalSyntaxToken> initAndSemicolon1,
-    Tuple<Optional<SeparatedListImpl<ExpressionTree>>, InternalSyntaxToken> conditionAndSemicolon2,
+    Optional<SeparatedListImpl<ExpressionTree>> init, InternalSyntaxToken semicolon1,
+    Optional<SeparatedListImpl<ExpressionTree>> condition, InternalSyntaxToken semicolon2,
     Optional<SeparatedListImpl<ExpressionTree>> update, InternalSyntaxToken rParenthesis) {
     return new ForStatementHeader(
       forToken, lParenthesis,
-      new Tuple<>(optionalSeparatedList(initAndSemicolon1.first()), initAndSemicolon1.second()),
-      optionalSeparatedList(conditionAndSemicolon2.first()),
-      conditionAndSemicolon2.second(),
+      optionalSeparatedList(init),
+      semicolon1,
+      optionalSeparatedList(condition),
+      semicolon2,
       optionalSeparatedList(update),
       rParenthesis);
   }
@@ -984,7 +1009,8 @@ public class TreeFactory {
       interposeEchoTagStatements(optionalList(statements)),
       optionalList(elseifClauses),
       elseClause.orNull(),
-      endIfTokenAndEos);
+      endIfTokenAndEos.first(),
+      endIfTokenAndEos.second());
   }
 
   public ElseClauseTree alternativeElseClause(InternalSyntaxToken elseToken, InternalSyntaxToken colonToken, Optional<List<StatementTree>> statements) {
@@ -1654,7 +1680,8 @@ public class TreeFactory {
     BlockTree block) {
 
     return new FunctionExpressionTreeImpl(
-      header,
+      header.attributeGroups(),
+      header.staticToken(),
       functionToken,
       ampersandToken.orNull(),
       parameters,
@@ -1672,7 +1699,8 @@ public class TreeFactory {
     Optional<ReturnTypeClauseTree> returnTypeClause,
     Tuple<InternalSyntaxToken, ExpressionTree> doubleArrowAndBody) {
     return new ArrowFunctionExpressionTreeImpl(
-      new FunctionExpressionHeader(attributes.or(Collections.emptyList()), staticToken.orNull()),
+      attributes.or(Collections.emptyList()),
+      staticToken.orNull(),
       fnToken,
       ampersandToken.orNull(),
       parameters,
@@ -1994,7 +2022,7 @@ public class TreeFactory {
     private final T first;
     private final U second;
 
-    public Tuple(@Nullable T first, @Nullable U second) {
+    public Tuple(T first, U second) {
       super();
 
       this.first = first;

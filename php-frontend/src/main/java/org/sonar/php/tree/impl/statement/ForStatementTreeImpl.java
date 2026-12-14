@@ -20,7 +20,6 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
-import org.sonar.php.parser.TreeFactory.Tuple;
 import org.sonar.php.tree.impl.PHPTree;
 import org.sonar.php.tree.impl.SeparatedListImpl;
 import org.sonar.php.tree.impl.lexical.InternalSyntaxToken;
@@ -170,13 +169,13 @@ public class ForStatementTreeImpl extends PHPTree implements ForStatementTree {
 
     public ForStatementHeader(
       InternalSyntaxToken forToken, InternalSyntaxToken openParenthesisToken,
-      Tuple<SeparatedListImpl<ExpressionTree>, InternalSyntaxToken> initAndFirstSemicolon,
+      SeparatedListImpl<ExpressionTree> init, InternalSyntaxToken firstSemicolonToken,
       SeparatedListImpl<ExpressionTree> condition, InternalSyntaxToken secondSemicolonToken,
       SeparatedListImpl<ExpressionTree> update, InternalSyntaxToken closeParenthesisToken) {
       this.forToken = forToken;
       this.openParenthesisToken = openParenthesisToken;
-      this.init = initAndFirstSemicolon.first();
-      this.firstSemicolonToken = initAndFirstSemicolon.second();
+      this.init = init;
+      this.firstSemicolonToken = firstSemicolonToken;
       this.condition = condition;
       this.secondSemicolonToken = secondSemicolonToken;
       this.update = update;
