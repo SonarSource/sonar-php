@@ -16,7 +16,9 @@
  */
 package org.sonar.php.checks;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -24,11 +26,14 @@ import java.util.regex.Pattern;
 import org.sonar.check.Rule;
 import org.sonar.php.checks.utils.CheckUtils;
 import org.sonar.php.symbols.ClassSymbol;
+import org.sonar.php.symbols.FunctionSymbol;
+import org.sonar.php.symbols.MethodSymbol;
 import org.sonar.php.tree.TreeUtils;
 import org.sonar.php.tree.impl.PHPTree;
 import org.sonar.php.tree.impl.declaration.ClassNamespaceNameTreeImpl;
 import org.sonar.php.tree.impl.expression.FunctionCallTreeImpl;
 import org.sonar.php.tree.symbols.HasClassSymbol;
+import org.sonar.plugins.php.api.symbols.QualifiedName;
 import org.sonar.plugins.php.api.symbols.Symbol;
 import org.sonar.plugins.php.api.symbols.Symbol.Kind;
 import org.sonar.plugins.php.api.tree.Tree;
@@ -57,41 +62,47 @@ public class UnusedPrivateMethodCheck extends PHPVisitorCheck {
   private static final String MESSAGE = "Remove this unused private \"%s\" method.";
   private static final Pattern USES_PHPDOC_PATTERN = Pattern.compile("@uses\\s+(\\w+::)?(\\w+)");
 
-  private static final List<String> CALL_USER_FUNCTIONS = List.of("call_user_func_array", "call_user_func");
+  private static final List<QualifiedName> CALL_USER_FUNCTIONS = List.of(
+    QualifiedName.qualifiedName("call_user_func_array"),
+    QualifiedName.qualifiedName("call_user_func"));
 
-  private final List<String> stringLiterals = new ArrayList<>();
-  private final List<String> dynamicUsedMethods = new ArrayList<>();
-  private final List<String> methodsUsedInFirstClassCallables = new ArrayList<>();
+  private final Deque<UsageState> usageStateStack = new ArrayDeque<>();
 
   @Override
   public void visitClassDeclaration(ClassDeclarationTree tree) {
-    stringLiterals.clear();
-    dynamicUsedMethods.clear();
-    methodsUsedInFirstClassCallables.clear();
-    super.visitClassDeclaration(tree);
+    usageStateStack.push(new UsageState());
+    try {
+      super.visitClassDeclaration(tree);
 
-    if (tree.is(Tree.Kind.CLASS_DECLARATION, Tree.Kind.ENUM_DECLARATION)) {
-      checkClass(tree);
+      if (tree.is(Tree.Kind.CLASS_DECLARATION, Tree.Kind.ENUM_DECLARATION)) {
+        checkClass(tree);
+      }
+    } finally {
+      usageStateStack.pop();
     }
   }
 
   @Override
   public void visitMethodDeclaration(MethodDeclarationTree tree) {
-    ((PHPTree) tree).getFirstToken().trivias().stream()
-      .flatMap(trivia -> USES_PHPDOC_PATTERN.matcher(trivia.text()).results())
-      .map(result -> result.group(2))
-      .map(methodName -> methodName.toLowerCase(Locale.ROOT))
-      .forEach(dynamicUsedMethods::add);
+    UsageState usageState = usageStateStack.peek();
+    if (usageState != null) {
+      ((PHPTree) tree).getFirstToken().trivias().stream()
+        .flatMap(trivia -> USES_PHPDOC_PATTERN.matcher(trivia.text()).results())
+        .map(result -> result.group(2))
+        .map(methodName -> methodName.toLowerCase(Locale.ROOT))
+        .forEach(usageState.dynamicUsedMethods::add);
+    }
 
     super.visitMethodDeclaration(tree);
   }
 
   @Override
   public void visitCallableConvert(CallableConvertTree tree) {
-    if (tree.expression().is(Tree.Kind.OBJECT_MEMBER_ACCESS, Tree.Kind.CLASS_MEMBER_ACCESS)) {
+    UsageState usageState = usageStateStack.peek();
+    if (usageState != null && tree.expression().is(Tree.Kind.OBJECT_MEMBER_ACCESS, Tree.Kind.CLASS_MEMBER_ACCESS)) {
       var memberAccessTree = (MemberAccessTree) tree.expression();
       if ((isThis(memberAccessTree.object()) || isSelfOrStatic(memberAccessTree.object())) && memberAccessTree.member().is(Tree.Kind.NAME_IDENTIFIER)) {
-        methodsUsedInFirstClassCallables.add(((NameIdentifierTree) memberAccessTree.member()).text().toLowerCase(Locale.ROOT));
+        usageState.methodsUsedInFirstClassCallables.add(((NameIdentifierTree) memberAccessTree.member()).text().toLowerCase(Locale.ROOT));
       }
     }
 
@@ -99,6 +110,7 @@ public class UnusedPrivateMethodCheck extends PHPVisitorCheck {
   }
 
   private void checkClass(ClassTree tree) {
+    UsageState usageState = usageStateStack.peek();
     var classScope = context().symbolTable().getScopeFor(tree);
     for (Symbol methodSymbol : classScope.getSymbols(Kind.FUNCTION)) {
 
@@ -107,11 +119,11 @@ public class UnusedPrivateMethodCheck extends PHPVisitorCheck {
         methodSymbol.usages().isEmpty();
 
       if (isUnusedMethodWithNarrowVisibility
-        && !dynamicUsedMethods.contains(methodSymbol.name())
-        && !methodsUsedInFirstClassCallables.contains(methodSymbol.name())
+        && !usageState.dynamicUsedMethods.contains(methodSymbol.name())
+        && !usageState.methodsUsedInFirstClassCallables.contains(methodSymbol.name())
         && !isConstructor(methodSymbol.declaration(), tree)
         && !isMagicMethod(methodSymbol.name())
-        && !isUsedInStringLiteral(methodSymbol)
+        && !isUsedInStringLiteral(usageState, methodSymbol)
         && !isMagicMethodCallDefined(tree)) {
         context().newIssue(this, methodSymbol.declaration(), String.format(MESSAGE, methodSymbol.name()));
       }
@@ -136,15 +148,15 @@ public class UnusedPrivateMethodCheck extends PHPVisitorCheck {
   private static Optional<ClassMemberTree> findMagicMethodCall(ClassDeclarationTree tree) {
     return tree.members().stream()
       .filter(MethodDeclarationTree.class::isInstance)
-      .filter(method -> "__call".equals(((MethodDeclarationTree) method).name().text()))
+      .filter(method -> "__call".equalsIgnoreCase(((MethodDeclarationTree) method).name().text()))
       .findFirst();
   }
 
   private static boolean containsCallUserFunction(ClassMemberTree magicMethodCall) {
     return TreeUtils.descendants(magicMethodCall, FunctionCallTree.class)
       .anyMatch(expression -> {
-        String functionName = ((FunctionCallTreeImpl) expression).symbol().qualifiedName().simpleName().toLowerCase(Locale.ROOT);
-        return CALL_USER_FUNCTIONS.contains(functionName);
+        FunctionSymbol functionSymbol = ((FunctionCallTreeImpl) expression).symbol();
+        return !(functionSymbol instanceof MethodSymbol) && CALL_USER_FUNCTIONS.contains(functionSymbol.qualifiedName());
       });
   }
 
@@ -171,23 +183,26 @@ public class UnusedPrivateMethodCheck extends PHPVisitorCheck {
 
   private static boolean containsMagicMethodCall(ClassSymbol tree) {
     return tree.declaredMethods().stream()
-      .anyMatch(m -> m.name().startsWith("__call"));
+      .anyMatch(m -> "__call".equalsIgnoreCase(m.name()) || "__callStatic".equalsIgnoreCase(m.name()));
   }
 
   @Override
   public void visitAnonymousClass(AnonymousClassTree tree) {
-    stringLiterals.clear();
-    dynamicUsedMethods.clear();
-    methodsUsedInFirstClassCallables.clear();
-    super.visitAnonymousClass(tree);
+    usageStateStack.push(new UsageState());
+    try {
+      super.visitAnonymousClass(tree);
 
-    checkClass(tree);
+      checkClass(tree);
+    } finally {
+      usageStateStack.pop();
+    }
   }
 
   @Override
   public void visitLiteral(LiteralTree tree) {
-    if (tree.is(Tree.Kind.REGULAR_STRING_LITERAL)) {
-      stringLiterals.add(CheckUtils.trimQuotes(tree).toLowerCase(Locale.ROOT));
+    UsageState usageState = usageStateStack.peek();
+    if (usageState != null && tree.is(Tree.Kind.REGULAR_STRING_LITERAL)) {
+      usageState.stringLiterals.add(CheckUtils.trimQuotes(tree).toLowerCase(Locale.ROOT));
     }
   }
 
@@ -195,8 +210,8 @@ public class UnusedPrivateMethodCheck extends PHPVisitorCheck {
     return tree.is(Tree.Kind.ENUM_DECLARATION) && methodSymbol.hasModifier("protected");
   }
 
-  private boolean isUsedInStringLiteral(Symbol methodSymbol) {
-    for (String stringLiteral : stringLiterals) {
+  private static boolean isUsedInStringLiteral(UsageState usageState, Symbol methodSymbol) {
+    for (String stringLiteral : usageState.stringLiterals) {
       if (stringLiteral.contains(methodSymbol.name())) {
         return true;
       }
@@ -220,5 +235,15 @@ public class UnusedPrivateMethodCheck extends PHPVisitorCheck {
 
   private static boolean isThis(Tree object) {
     return object.is(VARIABLE_IDENTIFIER) && "$this".equals(((VariableIdentifierTree) object).text());
+  }
+
+  /**
+   * Holds the per-class usage collections so that visiting a nested (e.g. anonymous) class
+   * does not clear or overwrite the state accumulated for an enclosing class.
+   */
+  private static final class UsageState {
+    private final List<String> stringLiterals = new ArrayList<>();
+    private final List<String> dynamicUsedMethods = new ArrayList<>();
+    private final List<String> methodsUsedInFirstClassCallables = new ArrayList<>();
   }
 }
