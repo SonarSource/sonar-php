@@ -38,6 +38,8 @@ import org.sonar.php.tree.impl.declaration.AttributeTreeImpl;
 import org.sonar.php.tree.impl.declaration.BuiltInTypeTreeImpl;
 import org.sonar.php.tree.impl.declaration.CallArgumentTreeImpl;
 import org.sonar.php.tree.impl.declaration.ClassDeclarationTreeImpl;
+import org.sonar.php.tree.impl.declaration.ClassDeclarationTreeImpl.ClassBody;
+import org.sonar.php.tree.impl.declaration.ClassDeclarationTreeImpl.ClassInheritance;
 import org.sonar.php.tree.impl.declaration.ClassNamespaceNameTreeImpl;
 import org.sonar.php.tree.impl.declaration.ClassPropertyDeclarationTreeImpl;
 import org.sonar.php.tree.impl.declaration.CombinedTypeTreeImpl;
@@ -629,7 +631,7 @@ public class TreeFactory {
     Optional<List<AttributeGroupTree>> attributes,
     InternalSyntaxToken interfaceToken, NameIdentifierTree name,
     Optional<Tuple<InternalSyntaxToken, SeparatedListImpl<NamespaceNameTree>>> extendsClause,
-    InternalSyntaxToken openCurlyBraceToken, Optional<List<ClassMemberTree>> members, InternalSyntaxToken closeCurlyBraceToken) {
+    ClassBody body) {
     InternalSyntaxToken extendsToken = null;
     SeparatedListImpl<NamespaceNameTree> interfaceList = SeparatedListImpl.empty();
     if (extendsClause.isPresent()) {
@@ -642,36 +644,40 @@ public class TreeFactory {
       name,
       extendsToken,
       interfaceList,
-      openCurlyBraceToken,
-      optionalList(members),
-      closeCurlyBraceToken);
+      body);
   }
 
   public ClassDeclarationTree traitDeclaration(
     Optional<List<AttributeGroupTree>> attributes,
     InternalSyntaxToken traitToken, NameIdentifierTree name,
-    InternalSyntaxToken openCurlyBraceToken, Optional<List<ClassMemberTree>> members, InternalSyntaxToken closeCurlyBraceToken) {
+    ClassBody body) {
     return ClassDeclarationTreeImpl.createTrait(
       attributes.or(Collections.emptyList()),
       traitToken,
       name,
-      openCurlyBraceToken,
-      optionalList(members),
-      closeCurlyBraceToken);
+      body);
   }
 
   public ClassDeclarationTree classDeclaration(
     Optional<List<AttributeGroupTree>> attributes, Optional<List<SyntaxToken>> modifiers,
     InternalSyntaxToken classToken, NameIdentifierTree name,
-    Optional<Tuple<InternalSyntaxToken, NamespaceNameTree>> extendsClause,
-    Optional<Tuple<InternalSyntaxToken, SeparatedListImpl<NamespaceNameTree>>> implementsClause,
-    InternalSyntaxToken openCurlyBrace, Optional<List<ClassMemberTree>> members, InternalSyntaxToken closeCurlyBrace) {
+    ClassInheritance inheritance, ClassBody body) {
     return ClassDeclarationTreeImpl.createClass(
       attributes.or(Collections.emptyList()),
       modifiers.or(Collections.emptyList()),
-      classToken, name, extendsToken(extendsClause), superClass(extendsClause),
-      implementsToken(implementsClause), superInterfaces(implementsClause),
-      openCurlyBrace, optionalList(members), closeCurlyBrace);
+      classToken, name, inheritance, body);
+  }
+
+  public ClassInheritance classInheritance(
+    Optional<Tuple<InternalSyntaxToken, NamespaceNameTree>> extendsClause,
+    Optional<Tuple<InternalSyntaxToken, SeparatedListImpl<NamespaceNameTree>>> implementsClause) {
+    return new ClassInheritance(
+      extendsToken(extendsClause), superClass(extendsClause),
+      implementsToken(implementsClause), superInterfaces(implementsClause));
+  }
+
+  public ClassBody classBody(InternalSyntaxToken openCurlyBrace, Optional<List<ClassMemberTree>> members, InternalSyntaxToken closeCurlyBrace) {
+    return new ClassBody(openCurlyBrace, optionalList(members), closeCurlyBrace);
   }
 
   public EnumDeclarationTree enumDeclaration(Optional<List<AttributeGroupTree>> attributes,
@@ -679,14 +685,12 @@ public class TreeFactory {
     NameIdentifierTree name,
     Optional<Tuple<InternalSyntaxToken, TypeTree>> colonAndType,
     Optional<Tuple<InternalSyntaxToken, SeparatedListImpl<NamespaceNameTree>>> implementsClause,
-    SyntaxToken openCurlyBraceToken,
-    Optional<List<ClassMemberTree>> members,
-    SyntaxToken closeCurlyBraceToken) {
+    ClassBody body) {
     SyntaxToken typeColonToken = colonAndType.isPresent() ? colonAndType.get().first() : null;
     TypeTree backingType = colonAndType.isPresent() ? colonAndType.get().second() : null;
     return new EnumDeclarationTreeImpl(attributes.or(Collections.emptyList()), enumToken, name, typeColonToken, backingType,
-      implementsToken(implementsClause), superInterfaces(implementsClause), openCurlyBraceToken,
-      members.or(Collections.emptyList()), closeCurlyBraceToken);
+      new ClassInheritance(null, null, implementsToken(implementsClause), superInterfaces(implementsClause)),
+      body);
   }
 
   public EnumCaseTree enumCase(Optional<List<AttributeGroupTree>> attributes, SyntaxToken caseToken, NameIdentifierTree name,
