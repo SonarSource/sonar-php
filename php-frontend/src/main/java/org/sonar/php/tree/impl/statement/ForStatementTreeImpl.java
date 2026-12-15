@@ -169,9 +169,9 @@ public class ForStatementTreeImpl extends PHPTree implements ForStatementTree {
 
     public ForStatementHeader(
       InternalSyntaxToken forToken, InternalSyntaxToken openParenthesisToken,
-      SeparatedListImpl<ExpressionTree> init, InternalSyntaxToken firstSemicolonToken,
-      SeparatedListImpl<ExpressionTree> condition, InternalSyntaxToken secondSemicolonToken,
-      SeparatedListImpl<ExpressionTree> update, InternalSyntaxToken closeParenthesisToken) {
+      @Nullable SeparatedListImpl<ExpressionTree> init, InternalSyntaxToken firstSemicolonToken,
+      @Nullable SeparatedListImpl<ExpressionTree> condition, InternalSyntaxToken secondSemicolonToken,
+      @Nullable SeparatedListImpl<ExpressionTree> update, InternalSyntaxToken closeParenthesisToken) {
       this.forToken = forToken;
       this.openParenthesisToken = openParenthesisToken;
       this.init = init;
