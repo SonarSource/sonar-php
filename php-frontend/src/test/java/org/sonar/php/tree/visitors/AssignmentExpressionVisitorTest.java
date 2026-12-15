@@ -82,8 +82,8 @@ class AssignmentExpressionVisitorTest {
     Optional<ExpressionTree> from(String code) {
       CompilationUnitTree tree = parse(code, PHPLexicalGrammar.COMPILATION_UNIT);
       SymbolTable symbolTable = SymbolTableImpl.create(tree);
-      IdentifierTree var = ((SymbolTableImpl) symbolTable).getSymbols(name).get(0).declaration();
-      Symbol symbol = symbolTable.getSymbol(var);
+      IdentifierTree variable = ((SymbolTableImpl) symbolTable).getSymbols(name).get(0).declaration();
+      Symbol symbol = symbolTable.getSymbol(variable);
       if (symbol != null) {
         return ((SymbolImpl) symbol).uniqueAssignedValue();
       }
