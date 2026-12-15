@@ -39,8 +39,9 @@ class PHPRulesDefinitionTest {
     assertThat(repository.rules()).hasSize(CheckList.getAllChecks().size());
 
     List<Rule> activated = repository.rules().stream().filter(Rule::activatedByDefault).toList();
-    assertThat(activated).isNotEmpty();
-    assertThat(activated.size()).isLessThan(CheckList.getAllChecks().size());
+    assertThat(activated)
+      .isNotEmpty()
+      .hasSizeLessThan(CheckList.getAllChecks().size());
   }
 
   @Test
