@@ -124,9 +124,6 @@ class SymbolHighlighterTest {
       .initMetadata(s)
       .build();
 
-    // TODO: Look if I work
-    // fileSystem.add(inputFile);
-
     context = SensorContextTester.create(tempFolder);
 
     NewSymbolTable newSymbolTable = context.newSymbolTable().onFile(inputFile);
