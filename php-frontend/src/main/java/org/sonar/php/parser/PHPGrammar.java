@@ -680,9 +680,6 @@ public class PHPGrammar {
 
   /**
    * [ END ] Declaration
-   */
-
-  /**
    * [ START ] Statement
    */
 
@@ -1165,9 +1162,6 @@ public class PHPGrammar {
 
   /**
    * [ END ] Statement
-   */
-
-  /**
    * [ START ] Expression
    */
 
