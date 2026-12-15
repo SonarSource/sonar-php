@@ -67,10 +67,12 @@ class ScannerTest {
 
     @Override
     void scanFile(InputFile file) {
+      // no scanning needed for this test scanner
     }
 
     @Override
     void logException(Exception e, InputFile file) {
+      // no exception logging needed for this test scanner
     }
   }
 }
