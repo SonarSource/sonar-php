@@ -71,8 +71,8 @@ import org.sonar.scanner.plugin.api.impl.sensor.DefaultSensorDescriptor;
 import org.sonar.scanner.plugin.api.impl.sensor.issue.DefaultNoSonarFilter;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.fail;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -621,11 +621,7 @@ class PHPSensorTest {
 
   @Test
   void testFileWithBom() {
-    try {
-      analyseSingleFile(createSensor(), "fileWithBom.php");
-    } catch (Exception e) {
-      fail("Should never happen - bom should be handled correctly");
-    }
+    assertThatCode(() -> analyseSingleFile(createSensor(), "fileWithBom.php")).doesNotThrowAnyException();
   }
 
   @Test
