@@ -24,7 +24,6 @@ import java.nio.file.Files;
 import org.sonar.api.batch.fs.InputFile;
 import org.sonar.php.compat.PhpFileImpl;
 import org.sonar.plugins.php.api.visitors.PhpFile;
-import org.sonar.scanner.plugin.api.impl.fs.DefaultInputFile;
 
 public class FileTestUtils {
 
@@ -55,11 +54,10 @@ public class FileTestUtils {
 
   public static InputFile getInputFile(File file) {
     try {
-      DefaultInputFile inputFile = TestInputFileBuilder.create("moduleKey", file.getName())
+      return TestInputFileBuilder.create("moduleKey", file.getName())
         .setModuleBaseDir(file.getParentFile().toPath())
         .setCharset(Charset.defaultCharset())
         .initMetadata(new String(Files.readAllBytes(file.toPath()), Charset.defaultCharset())).build();
-      return inputFile;
     } catch (IOException e) {
       throw new IllegalStateException("Failed to create test file from: " + file.getAbsolutePath());
     }
