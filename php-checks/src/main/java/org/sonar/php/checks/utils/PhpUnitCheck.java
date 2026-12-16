@@ -37,6 +37,12 @@ public abstract class PhpUnitCheck extends PHPVisitorCheck {
   private boolean isPhpUnitTestMethod = false;
 
   private static Map<String, Assertion> assertions() {
+    return Stream.of(assertionsPart1(), assertionsPart2(), assertionsPart3())
+      .flatMap(s -> s)
+      .collect(Collectors.toMap(e -> e.name().toLowerCase(Locale.ENGLISH), e -> e));
+  }
+
+  private static Stream<Assertion> assertionsPart1() {
     return Stream.of(
       new Assertion("assertArrayHasKey"),
       new Assertion("assertArraySubset"),
@@ -100,7 +106,11 @@ public abstract class PhpUnitCheck extends PHPVisitorCheck {
       new Assertion("assertDirectoryNotIsReadable"),
       new Assertion("assertDirectoryIsWritable"),
       new Assertion("assertDirectoryNotIsWritable"),
-      new Assertion("assertFileExists"),
+      new Assertion("assertFileExists"));
+  }
+
+  private static Stream<Assertion> assertionsPart2() {
+    return Stream.of(
       new Assertion("assertFileNotExists"),
       new Assertion("assertFileIsReadable"),
       new Assertion("assertFileNotIsReadable"),
@@ -163,7 +173,11 @@ public abstract class PhpUnitCheck extends PHPVisitorCheck {
       new Assertion("assertStringNotMatchesFormat"),
       new Assertion("assertStringMatchesFormatFile"),
       new Assertion("assertStringNotMatchesFormatFile"),
-      new Assertion("assertStringStartsWith"),
+      new Assertion("assertStringStartsWith"));
+  }
+
+  private static Stream<Assertion> assertionsPart3() {
+    return Stream.of(
       new Assertion("assertStringStartsNotWith"),
       new Assertion("assertStringContainsString"),
       new Assertion("assertStringContainsStringIgnoringCase"),
@@ -227,7 +241,7 @@ public abstract class PhpUnitCheck extends PHPVisitorCheck {
       new Assertion("matches"),
       new Assertion("stringStartsWith"),
       new Assertion("stringContains"),
-      new Assertion("stringEndsWith")).collect(Collectors.toMap(e -> e.name().toLowerCase(Locale.ENGLISH), e -> e));
+      new Assertion("stringEndsWith"));
   }
 
   @Override
