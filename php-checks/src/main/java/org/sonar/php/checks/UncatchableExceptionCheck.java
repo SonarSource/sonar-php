@@ -16,6 +16,7 @@
  */
 package org.sonar.php.checks;
 
+import java.util.Locale;
 import org.sonar.check.Rule;
 import org.sonar.php.symbols.ClassSymbol;
 import org.sonar.php.symbols.Symbols;
@@ -35,7 +36,7 @@ public class UncatchableExceptionCheck extends PHPVisitorCheck {
 
   @Override
   public void visitNamespaceStatement(NamespaceStatementTree tree) {
-    currentNamespace = tree.namespaceName() != null ? tree.namespaceName().qualifiedName().toLowerCase() : GLOBAL_NAMESPACE;
+    currentNamespace = tree.namespaceName() != null ? tree.namespaceName().qualifiedName().toLowerCase(Locale.ROOT) : GLOBAL_NAMESPACE;
     super.visitNamespaceStatement(tree);
 
     if (isBracketedNamespace(tree)) {
