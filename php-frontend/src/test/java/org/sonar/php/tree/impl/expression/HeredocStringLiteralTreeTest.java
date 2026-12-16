@@ -174,9 +174,7 @@ class HeredocStringLiteralTreeTest extends PHPTreeModelTest {
   @Test
   void unsupportedKind() {
     HeredocBody tree = new HeredocBody(Collections.emptyList());
-    assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> {
-      tree.getKind();
-    });
+    assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(tree::getKind);
   }
 
   @Test
