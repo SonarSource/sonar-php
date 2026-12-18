@@ -96,12 +96,12 @@ public class DeadStoreCheck extends PHPSubscriptionCheck {
     for (Tree element : ListUtils.reverse(block.elements())) {
       Map<Symbol, VariableUsage> usagesInElement = blockLiveVariables.getVariableUsages(element);
       for (Map.Entry<Symbol, VariableUsage> symbolWithUsage : usagesInElement.entrySet()) {
-        verifyUsage(element, symbolWithUsage.getKey(), symbolWithUsage.getValue(), readSymbols, willBeRead);
+        processUsage(element, symbolWithUsage.getKey(), symbolWithUsage.getValue(), readSymbols, willBeRead);
       }
     }
   }
 
-  private void verifyUsage(Tree element, Symbol symbol, VariableUsage usage, Set<Symbol> readSymbols, Set<Symbol> willBeRead) {
+  private void processUsage(Tree element, Symbol symbol, VariableUsage usage, Set<Symbol> readSymbols, Set<Symbol> willBeRead) {
     if (outOfScope(readSymbols, symbol)) {
       // These cases are verified by other checks
       return;
