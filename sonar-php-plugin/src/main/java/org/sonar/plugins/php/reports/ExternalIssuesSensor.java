@@ -82,7 +82,7 @@ public abstract class ExternalIssuesSensor extends AbstractReportImporter implem
   }
 
   private static boolean isEmpty(@Nullable String str) {
-    return str == null || str.trim().length() == 0;
+    return str == null || str.isBlank();
   }
 
   @CheckForNull
