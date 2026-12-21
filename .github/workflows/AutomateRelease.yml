@@ -72,9 +72,7 @@ jobs:
       sq-ide-short-description: ${{ inputs.sq-ide-short-description }}
       new-version: ${{ inputs.new-version }}
       require-rule-metadata-update: ${{ inputs.require-rule-metadata-update }}
-      create-slvscode-ticket: true
-      create-sli-ticket: true
-      create-sle-ticket: true
+      create-slcore-ticket: true
       slack-channel: "squad-security-taint-notifs"
       freeze-branch-slack-notification: false
       runner-environment: sonar-xs
