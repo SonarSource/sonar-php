@@ -103,11 +103,11 @@ public class ExternalReportFileHandler {
   }
 
   private static String separatorsToUnix(String path) {
-    return path.indexOf(92) != -1 ? path.replace('\\', '/') : path;
+    return path.indexOf(92) == -1 ? path : path.replace('\\', '/');
   }
 
   private static String separatorsToWindows(String path) {
-    return path.indexOf(47) != -1 ? path.replace('/', '\\') : path;
+    return path.indexOf(47) == -1 ? path : path.replace('/', '\\');
   }
 
 }

@@ -257,25 +257,28 @@ class AnalysisScanner extends Scanner {
         .forRule(ruleKey)
         .gap(issue.cost());
 
-      if (issue instanceof LineIssue lineIssue) {
-        NewIssueLocation location = newIssue.newLocation()
-          .message(lineIssue.message())
-          .on(inputFile)
-          .at(inputFile.selectLine(lineIssue.line()));
+      switch (issue) {
+        case LineIssue lineIssue -> {
+          NewIssueLocation location = newIssue.newLocation()
+            .message(lineIssue.message())
+            .on(inputFile)
+            .at(inputFile.selectLine(lineIssue.line()));
 
-        newIssue.at(location);
+          newIssue.at(location);
+        }
+        case FileIssue fileIssue -> {
+          NewIssueLocation location = newIssue.newLocation()
+            .message(fileIssue.message())
+            .on(inputFile);
 
-      } else if (issue instanceof FileIssue fileIssue) {
-        NewIssueLocation location = newIssue.newLocation()
-          .message(fileIssue.message())
-          .on(inputFile);
+          newIssue.at(location);
+        }
+        default -> {
+          PreciseIssue preciseIssue = (PreciseIssue) issue;
 
-        newIssue.at(location);
-      } else {
-        PreciseIssue preciseIssue = (PreciseIssue) issue;
-
-        newIssue.at(newLocation(inputFile, newIssue, preciseIssue.primaryLocation()));
-        preciseIssue.secondaryLocations().forEach(secondary -> addSecondaryLocation(context, inputFile, newIssue, secondary));
+          newIssue.at(newLocation(inputFile, newIssue, preciseIssue.primaryLocation()));
+          preciseIssue.secondaryLocations().forEach(secondary -> addSecondaryLocation(context, inputFile, newIssue, secondary));
+        }
       }
 
       newIssue.save();

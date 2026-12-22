@@ -152,15 +152,19 @@ public class MultilineBlocksCurlyBracesCheck extends AbstractStatementsCheck {
       int column = column(statement);
       if (column < parentMarginColumn || !isLineCloseToPreviousStatement(line)) {
         return false;
-      } else if (column == parentMarginColumn &&
-        (firstStatementOneLiner || column != lastStatementColumn || !isOneLineAfterPreviousStatement(line))) {
-          return false;
-        } else {
-          otherStatement.add(statement);
-          lastStatementLine = line;
-          lastStatementColumn = column;
-          return true;
-        }
+      } else if (isOnParentMarginOutsideGroup(column, line)) {
+        return false;
+      } else {
+        otherStatement.add(statement);
+        lastStatementLine = line;
+        lastStatementColumn = column;
+        return true;
+      }
+    }
+
+    private boolean isOnParentMarginOutsideGroup(int column, int line) {
+      return column == parentMarginColumn &&
+        (firstStatementOneLiner || column != lastStatementColumn || !isOneLineAfterPreviousStatement(line));
     }
 
     private boolean isLineCloseToPreviousStatement(int line) {

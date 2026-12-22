@@ -30,7 +30,7 @@ import org.sonar.plugins.php.api.visitors.PHPVisitorCheck;
 @Rule(key = "S1121")
 public class AssignmentInSubExpressionCheck extends PHPVisitorCheck {
 
-  private static final Tree.Kind[] ALLOWED_PARENTS = new Tree.Kind[] {
+  private static final Tree.Kind[] ALLOWED_PARENTS = {
     Tree.Kind.IF_STATEMENT,
     Tree.Kind.ELSEIF_CLAUSE,
     Tree.Kind.CALL_ARGUMENT,

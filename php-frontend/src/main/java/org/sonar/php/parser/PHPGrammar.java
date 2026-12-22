@@ -298,11 +298,10 @@ public class PHPGrammar {
         b.zeroOrMore(b.firstOf(b.token(READONLY), b.token(ABSTRACT), b.token(FINAL))),
         b.token(CLASS),
         NAME_IDENTIFIER(),
-        b.optional(f.newTuple(b.token(EXTENDS), f.classNamespaceName(NAMESPACE_NAME()))),
-        b.optional(f.newTuple(b.token(IMPLEMENTS), INTERFACE_LIST())),
-        b.token(LCURLYBRACE),
-        b.zeroOrMore(CLASS_MEMBER()),
-        b.token(RCURLYBRACE)));
+        f.classInheritance(
+          b.optional(f.newTuple(b.token(EXTENDS), f.classNamespaceName(NAMESPACE_NAME()))),
+          b.optional(f.newTuple(b.token(IMPLEMENTS), INTERFACE_LIST()))),
+        f.classBody(b.token(LCURLYBRACE), b.zeroOrMore(CLASS_MEMBER()), b.token(RCURLYBRACE))));
   }
 
   public ClassDeclarationTree TRAIT_DECLARATION() {
@@ -311,9 +310,7 @@ public class PHPGrammar {
         b.zeroOrMore(ATTRIBUTE_GROUP()),
         b.token(TRAIT),
         NAME_IDENTIFIER(),
-        b.token(LCURLYBRACE),
-        b.zeroOrMore(CLASS_MEMBER()),
-        b.token(RCURLYBRACE)));
+        f.classBody(b.token(LCURLYBRACE), b.zeroOrMore(CLASS_MEMBER()), b.token(RCURLYBRACE))));
   }
 
   public ClassDeclarationTree INTERFACE_DECLARATION() {
@@ -323,9 +320,7 @@ public class PHPGrammar {
         b.token(INTERFACE),
         NAME_IDENTIFIER(),
         b.optional(f.newTuple(b.token(EXTENDS), INTERFACE_LIST())),
-        b.token(LCURLYBRACE),
-        b.zeroOrMore(CLASS_MEMBER()),
-        b.token(RCURLYBRACE)));
+        f.classBody(b.token(LCURLYBRACE), b.zeroOrMore(CLASS_MEMBER()), b.token(RCURLYBRACE))));
   }
 
   public EnumDeclarationTree ENUM_DECLARATION() {
@@ -336,9 +331,7 @@ public class PHPGrammar {
         NAME_IDENTIFIER(),
         b.optional(f.newTuple(b.token(COLON), TYPE())),
         b.optional(f.newTuple(b.token(IMPLEMENTS), INTERFACE_LIST())),
-        b.token(LCURLYBRACE),
-        b.zeroOrMore(ENUM_MEMBER()),
-        b.token(RCURLYBRACE)));
+        f.classBody(b.token(LCURLYBRACE), b.zeroOrMore(ENUM_MEMBER()), b.token(RCURLYBRACE))));
   }
 
   /**
@@ -687,9 +680,6 @@ public class PHPGrammar {
 
   /**
    * [ END ] Declaration
-   */
-
-  /**
    * [ START ] Statement
    */
 
@@ -1172,9 +1162,6 @@ public class PHPGrammar {
 
   /**
    * [ END ] Statement
-   */
-
-  /**
    * [ START ] Expression
    */
 

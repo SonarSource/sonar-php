@@ -109,12 +109,10 @@ public class ForLoopIncrementSignCheck extends PHPVisitorCheck {
   }
 
   private static UpdateKind minus(UpdateKind kind) {
-    if (kind == UpdateKind.PLUS) {
-      return UpdateKind.MINUS;
-    } else if (kind == UpdateKind.MINUS) {
-      return UpdateKind.PLUS;
-    } else {
-      return UpdateKind.UNKNOWN;
-    }
+    return switch (kind) {
+      case PLUS -> UpdateKind.MINUS;
+      case MINUS -> UpdateKind.PLUS;
+      default -> UpdateKind.UNKNOWN;
+    };
   }
 }

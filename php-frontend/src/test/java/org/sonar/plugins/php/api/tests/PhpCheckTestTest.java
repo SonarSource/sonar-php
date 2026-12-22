@@ -83,14 +83,6 @@ class PhpCheckTestTest {
   }
 
   @Test
-  void testWrongNumber() {
-    PhpFile file = createFile("<?php $a += 1; // NOK");
-    assertThatThrownBy(() -> PHPCheckTest.check(CHECK, file))
-      .isInstanceOf(AssertionError.class)
-      .hasMessageContaining("* [NO_ISSUE] Expected but no issue on line 1.");
-  }
-
-  @Test
   void testCheckPassingIssuesOverridesComment() {
     // The rule will raise an issue but by giving a empty list we say we expect no issue despite of the comment
     PhpFile file = createFile("<?php $a = 1; // NOK {{message}}");

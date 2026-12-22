@@ -299,12 +299,12 @@ class CheckUtilsTest {
 
   @Test
   void uniqueAssignedValue() {
-    VariableIdentifierTreeImpl var = mock(VariableIdentifierTreeImpl.class);
+    VariableIdentifierTreeImpl variable = mock(VariableIdentifierTreeImpl.class);
     SymbolImpl symbol = mock(SymbolImpl.class);
     when(symbol.uniqueAssignedValue()).thenReturn(Optional.of(mock(ExpressionTree.class)));
-    assertThat(CheckUtils.uniqueAssignedValue(var)).isNotPresent();
-    when(var.symbol()).thenReturn(symbol);
-    assertThat(CheckUtils.uniqueAssignedValue(var)).isPresent();
+    assertThat(CheckUtils.uniqueAssignedValue(variable)).isNotPresent();
+    when(variable.symbol()).thenReturn(symbol);
+    assertThat(CheckUtils.uniqueAssignedValue(variable)).isPresent();
   }
 
   @Test
