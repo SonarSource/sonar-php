@@ -249,7 +249,7 @@ jobs:
           path: '**/build/reports/**/*'
       - name: Prepare ruling artifact
         if: always() && steps.ruling.outcome == 'failure'
-        uses: SonarSource/core-languages-tooling-public/prepare-ruling-artifact@v1
+        uses: SonarSource/analysis-platform-tooling-public/prepare-ruling-artifact@v1
         with:
           artifact-name: actual_ruling_${{ matrix.PHP_PROJECT }}
       - name: Fail on ruling differences
@@ -293,7 +293,7 @@ jobs:
           fi
       - name: Update ruling and notify
         if: steps.ruling-status.outputs.ruling-failed != ''
-        uses: SonarSource/core-languages-tooling-public/ruling-update-and-notify@v1
+        uses: SonarSource/analysis-platform-tooling-public/ruling-update-and-notify@v1
         with:
           ruling-failed: ${{ steps.ruling-status.outputs.ruling-failed }}
 
@@ -357,7 +357,7 @@ jobs:
           cp "${actual}/prAnalysis-issues-changed-branch/"*.sarif "${artifact}/changed/"
       - name: Prepare PR analysis ruling artifact
         if: always() && steps.pr-analysis.outcome == 'failure' && success()
-        uses: SonarSource/core-languages-tooling-public/prepare-ruling-artifact@v1
+        uses: SonarSource/analysis-platform-tooling-public/prepare-ruling-artifact@v1
         with:
           artifact-name: actual_pr_analysis
           actual-path: ${{ runner.temp }}/pr-analysis-ruling
