@@ -150,9 +150,6 @@ class SyntaxHighlighterVisitorTest {
       .initMetadata(s)
       .build();
 
-    // TODO: Check that it works
-    // fileSystem.add(inputFile);
-
     context = SensorContextTester.create(tempFolder);
 
     NewHighlighting highlighting = context.newHighlighting().onFile(inputFile);

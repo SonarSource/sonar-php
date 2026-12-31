@@ -19,14 +19,10 @@ package org.sonar.php.tree.impl.declaration;
 import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
-import org.sonar.php.tree.impl.SeparatedListImpl;
-import org.sonar.php.tree.impl.lexical.InternalSyntaxToken;
 import org.sonar.php.utils.collections.IteratorUtils;
 import org.sonar.plugins.php.api.tree.Tree;
 import org.sonar.plugins.php.api.tree.declaration.AttributeGroupTree;
-import org.sonar.plugins.php.api.tree.declaration.ClassMemberTree;
 import org.sonar.plugins.php.api.tree.declaration.EnumDeclarationTree;
-import org.sonar.plugins.php.api.tree.declaration.NamespaceNameTree;
 import org.sonar.plugins.php.api.tree.declaration.TypeTree;
 import org.sonar.plugins.php.api.tree.expression.NameIdentifierTree;
 import org.sonar.plugins.php.api.tree.lexical.SyntaxToken;
@@ -40,13 +36,12 @@ public class EnumDeclarationTreeImpl extends ClassDeclarationTreeImpl implements
 
   public EnumDeclarationTreeImpl(List<AttributeGroupTree> attributeGroups, SyntaxToken enumToken, NameIdentifierTree name,
     @Nullable SyntaxToken typeColonToken, @Nullable TypeTree backingType,
-    @Nullable InternalSyntaxToken implementsToken, SeparatedListImpl<NamespaceNameTree> superInterfaces, SyntaxToken openCurlyBraceToken,
-    List<ClassMemberTree> members, SyntaxToken closeCurlyBraceToken) {
-    super(Kind.ENUM_DECLARATION, attributeGroups, List.of(), enumToken, name, null, null,
-      implementsToken, superInterfaces, openCurlyBraceToken, members, closeCurlyBraceToken);
+    ClassInheritance inheritance,
+    ClassBody body) {
+    super(Kind.ENUM_DECLARATION, attributeGroups, List.of(), enumToken, name, inheritance, body);
     this.typeColonToken = typeColonToken;
     this.backingType = backingType;
-    this.cases = members.stream().filter(m -> m.is(Kind.ENUM_CASE)).map(EnumCaseTree.class::cast).toList();
+    this.cases = body.members().stream().filter(m -> m.is(Kind.ENUM_CASE)).map(EnumCaseTree.class::cast).toList();
   }
 
   @Nullable

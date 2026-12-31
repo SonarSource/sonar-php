@@ -56,21 +56,41 @@ public class ClassDeclarationTreeImpl extends PHPTree implements ClassDeclaratio
     Kind kind,
     List<AttributeGroupTree> attributeGroups,
     List<SyntaxToken> modifiersToken, SyntaxToken classEntryTypeToken, NameIdentifierTree name,
-    @Nullable SyntaxToken extendsToken, @Nullable NamespaceNameTree superClass,
-    @Nullable SyntaxToken implementsToken, SeparatedListImpl<NamespaceNameTree> superInterfaces,
-    SyntaxToken openCurlyBraceToken, List<ClassMemberTree> members, SyntaxToken closeCurlyBraceToken) {
+    ClassInheritance inheritance,
+    ClassBody body) {
     this.kind = kind;
     this.attributeGroups = attributeGroups;
     this.modifiersToken = modifiersToken;
     this.classEntryTypeToken = classEntryTypeToken;
     this.name = name;
-    this.extendsToken = extendsToken;
-    this.superClass = superClass;
-    this.implementsToken = implementsToken;
-    this.superInterfaces = superInterfaces;
-    this.openCurlyBraceToken = openCurlyBraceToken;
-    this.members = members;
-    this.closeCurlyBraceToken = closeCurlyBraceToken;
+    this.extendsToken = inheritance.extendsToken();
+    this.superClass = inheritance.superClass();
+    this.implementsToken = inheritance.implementsToken();
+    this.superInterfaces = inheritance.superInterfaces();
+    this.openCurlyBraceToken = body.openCurlyBraceToken();
+    this.members = body.members();
+    this.closeCurlyBraceToken = body.closeCurlyBraceToken();
+  }
+
+  /**
+   * Groups the "extends"/"implements" related parts of a class-like declaration so that
+   * constructors and factory methods do not need to take them as separate parameters.
+   */
+  public record ClassInheritance(
+    @Nullable SyntaxToken extendsToken,
+    @Nullable NamespaceNameTree superClass,
+    @Nullable SyntaxToken implementsToken,
+    SeparatedListImpl<NamespaceNameTree> superInterfaces) {
+  }
+
+  /**
+   * Groups the body related parts (braces and members) of a class-like declaration so that
+   * constructors and factory methods do not need to take them as separate parameters.
+   */
+  public record ClassBody(
+    SyntaxToken openCurlyBraceToken,
+    List<ClassMemberTree> members,
+    SyntaxToken closeCurlyBraceToken) {
   }
 
   @Override
@@ -194,60 +214,44 @@ public class ClassDeclarationTreeImpl extends PHPTree implements ClassDeclaratio
     List<AttributeGroupTree> attributes,
     InternalSyntaxToken interfaceToken, NameIdentifierTree name,
     @Nullable InternalSyntaxToken extendsToken, SeparatedListImpl<NamespaceNameTree> interfaceList,
-    InternalSyntaxToken openCurlyBraceToken, List<ClassMemberTree> members, InternalSyntaxToken closeCurlyBraceToken) {
+    ClassBody body) {
     return new ClassDeclarationTreeImpl(
       Kind.INTERFACE_DECLARATION,
       attributes,
       List.of(),
       interfaceToken,
       name,
-      extendsToken,
-      null,
-      null,
-      interfaceList,
-      openCurlyBraceToken,
-      members,
-      closeCurlyBraceToken);
+      new ClassInheritance(extendsToken, null, null, interfaceList),
+      body);
   }
 
   public static ClassDeclarationTree createTrait(
     List<AttributeGroupTree> attributes,
     InternalSyntaxToken traitToken, NameIdentifierTree name,
-    InternalSyntaxToken openCurlyBraceToken, List<ClassMemberTree> members, InternalSyntaxToken closeCurlyBraceToken) {
+    ClassBody body) {
     return new ClassDeclarationTreeImpl(
       Kind.TRAIT_DECLARATION,
       attributes,
       List.of(),
       traitToken,
       name,
-      null,
-      null,
-      null,
-      SeparatedListImpl.empty(),
-      openCurlyBraceToken,
-      members,
-      closeCurlyBraceToken);
+      new ClassInheritance(null, null, null, SeparatedListImpl.empty()),
+      body);
   }
 
   public static ClassDeclarationTree createClass(
     List<AttributeGroupTree> attributes, List<SyntaxToken> modifiersToken,
     InternalSyntaxToken classToken, NameIdentifierTree name,
-    @Nullable InternalSyntaxToken extendsToken, @Nullable NamespaceNameTree superClass,
-    @Nullable InternalSyntaxToken implementsToken, SeparatedListImpl<NamespaceNameTree> superInterfaces,
-    InternalSyntaxToken openCurlyBraceToken, List<ClassMemberTree> members, InternalSyntaxToken closeCurlyBraceToken) {
+    ClassInheritance inheritance,
+    ClassBody body) {
     return new ClassDeclarationTreeImpl(
       Kind.CLASS_DECLARATION,
       attributes,
       modifiersToken,
       classToken,
       name,
-      extendsToken,
-      superClass,
-      implementsToken,
-      superInterfaces,
-      openCurlyBraceToken,
-      members,
-      closeCurlyBraceToken);
+      inheritance,
+      body);
   }
 
   public ClassSymbol symbol() {

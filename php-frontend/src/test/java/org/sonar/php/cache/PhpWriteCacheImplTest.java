@@ -24,7 +24,7 @@ import static org.mockito.Mockito.verify;
 
 class PhpWriteCacheImplTest {
 
-  private static final byte[] bytes = new byte[] {1, 2, 3};
+  private static final byte[] bytes = {1, 2, 3};
 
   @Test
   void shouldWriteFromWriteCache() {

@@ -138,13 +138,15 @@ public class NoAssertionInTestCheck extends PhpUnitCheck {
         return false;
       }
 
-      if (!assertionInMethod.containsKey(methodDeclaration)) {
-        assertionInMethod.put(methodDeclaration, false);
-        AssertionsFindVisitor v = new AssertionsFindVisitor(symbolTable);
-        methodDeclaration.accept(v);
-        assertionInMethod.put(methodDeclaration, v.hasFoundAssertion);
+      Boolean cached = assertionInMethod.get(methodDeclaration);
+      if (cached != null) {
+        return cached;
       }
-      return assertionInMethod.get(methodDeclaration);
+      assertionInMethod.put(methodDeclaration, false);
+      AssertionsFindVisitor v = new AssertionsFindVisitor(symbolTable);
+      methodDeclaration.accept(v);
+      assertionInMethod.put(methodDeclaration, v.hasFoundAssertion);
+      return v.hasFoundAssertion;
     }
 
     private Optional<MethodDeclarationTree> getMethodDeclarationTree(FunctionCallTree tree) {

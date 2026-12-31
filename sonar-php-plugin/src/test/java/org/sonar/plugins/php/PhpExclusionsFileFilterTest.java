@@ -28,8 +28,8 @@ import org.junit.jupiter.api.Timeout;
 import org.sonar.scanner.plugin.api.impl.config.MapSettings;
 import org.sonar.scanner.plugin.api.impl.fs.DefaultInputFile;
 
-import static org.assertj.core.api.Assertions.fail;
 import static org.fest.assertions.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class PhpExclusionsFileFilterTest {
 
@@ -112,13 +112,9 @@ class PhpExclusionsFileFilterTest {
 
     //
 
-    testFile = setupSingleFile(baseDir, context, "unknown.php", "");
-    try {
-      filter.accept(testFile);
-      fail("unknown file should have failed");
-    } catch (AnalysisException ae) {
-      assertThat(ae).hasMessage("Unable to read file 'unknown.php'");
-    }
+    DefaultInputFile unknownFile = setupSingleFile(baseDir, context, "unknown.php", "");
+    AnalysisException ae = assertThrows(AnalysisException.class, () -> filter.accept(unknownFile));
+    assertThat(ae).hasMessage("Unable to read file 'unknown.php'");
 
     testFile = setupSingleFile(baseDir, context, "empty.php");
     assertThat(filter.accept(testFile)).isTrue();

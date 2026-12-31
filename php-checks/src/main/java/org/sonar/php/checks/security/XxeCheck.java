@@ -67,11 +67,15 @@ public class XxeCheck extends PHPVisitorCheck {
       } else if ("setparserproperty".equals(functionName)) {
         checkSetParserProperty(call);
       }
-    } else if (callee.is(Kind.CLASS_MEMBER_ACCESS) && "build".equals(functionName) &&
-      isNamespaceMemberEqualTo("Cake\\Utility\\Xml", callee)) {
-        argument(call, OPTIONS, 1).ifPresent(options -> checkXmlBuildOption(options.value(), options));
-      }
+    } else if (isCakeXmlBuildCall(callee, functionName)) {
+      argument(call, OPTIONS, 1).ifPresent(options -> checkXmlBuildOption(options.value(), options));
+    }
     super.visitFunctionCall(call);
+  }
+
+  private static boolean isCakeXmlBuildCall(ExpressionTree callee, String functionName) {
+    return callee.is(Kind.CLASS_MEMBER_ACCESS) && "build".equals(functionName) &&
+      isNamespaceMemberEqualTo("Cake\\Utility\\Xml", callee);
   }
 
   private void checkSimpleXmlOption(ExpressionTree optionValue, Tree treeToReport) {
